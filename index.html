@@ -431,6 +431,7 @@
         <div class="dog-shadow" id="dogShadow"></div>
         <div class="dog-sprite-box" id="dogSpriteBox">
           <img class="dog-img" id="dogImg" src="front.png" alt="밤톨이" draggable="false" />
+          <canvas class="foam-canvas" id="sleepCanvas" width="280" height="280" style="display:none;z-index:10;"></canvas>
           <div class="dirt-layer" id="dirtLayer"></div>
           <canvas class="foam-canvas" id="foamCanvas" width="280" height="280"></canvas>
         </div>
@@ -505,7 +506,7 @@
 
   // Offscreen sprite pixel buffers for fur sampling & foam alpha clipping
   const spriteData = {};
-  ["front.png", "front_l45.png", "side_l.png", "back.png", "top.png"].forEach(src => {
+  ["front.png", "front_tongue.png", "front_blink.png", "front_l45.png", "side_l.png", "back.png", "top.png", "sleep.png"].forEach(src => {
     const im = new Image();
     im.onload = () => {
       const c = document.createElement("canvas");
@@ -529,11 +530,13 @@
     eat:    new Audio("eat.mp3"),
     shower: new Audio("shower.mp3"),
     bubble: new Audio("bubble.mp3"),
+    pant:   new Audio("pant.mp3"),
   };
   SFX.shower.loop = true;
   SFX.shower.volume = 0.55;
   SFX.bubble.volume = 0.65;
   SFX.pet.volume = 0.65;
+  SFX.pant.volume = 0.58;
   SFX.eat.volume = 0.72;
   SFX.bark.volume = 0.72;
   SFX.whine.volume = 0.62;
@@ -595,6 +598,9 @@
   // Motion & timers
   let squash = 0, tilt = 0, hop = 0, phase = 0;
   let zzzTimer = 0;
+  let tongueTimer = 0;
+  let blinkTimer = 0;
+  let nextBlinkIn = 2.8 + Math.random() * 3.0;
   let barkTimer = 14 + Math.random() * 14;
   let whineTimer = 10 + Math.random() * 8;
   let thoughtTimer = 0;
@@ -632,6 +638,8 @@
   const dirtLayer = document.getElementById("dirtLayer");
   const foamCanvas = document.getElementById("foamCanvas");
   const foamCtx = foamCanvas.getContext("2d");
+  const sleepCanvas = document.getElementById("sleepCanvas");
+  const sleepCtx = sleepCanvas.getContext("2d");
   const fxCanvas = document.getElementById("fxCanvas");
   const fxCtx = fxCanvas.getContext("2d");
   const happyBar = document.getElementById("happyBar");
@@ -696,6 +704,12 @@
     isSleeping = roomKey === "bedroom" && mode === "sleep";
     roomBg.classList.toggle("sleeping", isSleeping);
     nightTint.classList.toggle("show", isSleeping);
+    dogImg.style.display = isSleeping ? "none" : "block";
+    sleepCanvas.style.display = isSleeping ? "block" : "none";
+    if (isSleeping) {
+      clearFoam();
+      try { SFX.pant.pause(); SFX.pant.currentTime = 0; } catch (e) {}
+    }
 
     // Show room-appropriate tools
     brushTool.classList.toggle("visible", roomKey === "living");
@@ -1046,7 +1060,11 @@
       spawnFurStrands(lx, ly, 0, -1, col);
       squash = 0.09;
       playSFX("pet", 260);
-      if (mode === "pet" && Math.random() < 0.35) playSFX("bark", 1800);
+      if (mode === "pet") {
+        tongueTimer = 1.05;
+        playSFX("pant", 3200);
+        if (Math.random() < 0.30) playSFX("bark", 1800);
+      }
     }
   });
 
@@ -1072,6 +1090,10 @@
         happy = Math.min(100, happy + 1.0);
         saveStats(); renderStats();
         playSFX("pet", 320);
+        if (mode === "pet") {
+          tongueTimer = 1.05;
+          playSFX("pant", 3800);
+        }
       }
     } else if (activeTool === "shampoo") {
       if (foamCooldown <= 0) {
@@ -1226,13 +1248,31 @@
       }
     }
 
+    // Tongue & eye-blink expression timers on front view
+    if (tongueTimer > 0) tongueTimer = Math.max(0, tongueTimer - dt);
+    if (!isSleeping && !isTopView && angleIdx === 0 && tongueTimer <= 0) {
+      if (blinkTimer > 0) {
+        blinkTimer = Math.max(0, blinkTimer - dt);
+      } else {
+        nextBlinkIn -= dt;
+        if (nextBlinkIn <= 0) {
+          blinkTimer = 0.14;
+          nextBlinkIn = 3.0 + Math.random() * 3.4;
+        }
+      }
+    }
+    if (!isSleeping && !isTopView && angleIdx === 0) {
+      const wantSrc = tongueTimer > 0 ? "front_tongue.png" : (blinkTimer > 0 ? "front_blink.png" : "front.png");
+      if (dogImg.getAttribute("src") !== wantSrc) dogImg.setAttribute("src", wantSrc);
+    }
+
     // Spring motion
     squash *= Math.pow(0.02, dt);
     tilt *= Math.pow(0.06, dt);
     hop *= Math.pow(0.015, dt);
 
     const breatheRate = isSleeping ? 1.5 : 2.8;
-    const breatheAmp = isSleeping ? 0.032 : 0.022;
+    const breatheAmp = isSleeping ? 0.0 : 0.022;
     const breathe = Math.sin(phase * breatheRate) * breatheAmp;
     const walkBob = isWalking ? Math.abs(Math.sin(phase * 13)) * 8 : 0;
     const walkTilt = isWalking ? Math.sin(phase * 13) * 3.0 : 0;
@@ -1241,6 +1281,33 @@
     dogWrap.style.top = dogY + "%";
     dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${1 - squash + breathe})`;
     dogImg.style.transform = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
+
+    // Curled sleeping pose: gently lift ONLY the back region (bottom paws/belly stay anchored!)
+    if (isSleeping && spriteData["sleep.png"]) {
+      const sb = spriteData["sleep.png"];
+      const sw = sleepCanvas.width, sh = sleepCanvas.height;
+      sleepCtx.clearRect(0, 0, sw, sh);
+      const lift = (Math.sin(phase * 1.45 - Math.PI / 2) * 0.5 + 0.5) * 6.5; // 0..6.5px slow inhale/exhale
+      // Draw vertical slices so the rounded back rises smoothly while head & bottom stay calm
+      const cols = 56;
+      const sliceW = sw / cols;
+      for (let i = 0; i < cols; i++) {
+        const u = (i + 0.5) / cols;
+        // Back hump weight: peaks around u=0.58 (middle-right rounded back), zero at far edges/front nose
+        const backWeight = Math.exp(-Math.pow((u - 0.58) / 0.24, 2));
+        const colLift = lift * backWeight;
+        const sx0 = (i / cols) * sb.w;
+        const sSlice = sb.w / cols;
+        // Keep floor row anchored by drawing slightly taller from the back top down to floor y=520/560
+        const footY = (520 / 560) * sh;
+        const topY = Math.max(0, 0 - colLift);
+        const destH = footY - topY;
+        const srcH = (520 / 560) * sb.h;
+        sleepCtx.drawImage(sb.img, sx0, 0, sSlice, srcH, i * sliceW, topY, sliceW + 0.6, destH);
+        // Bottom margin under footY
+        sleepCtx.drawImage(sb.img, sx0, srcH, sSlice, sb.h - srcH, i * sliceW, footY, sliceW + 0.6, sh - footY);
+      }
+    }
 
     // Wet fur darkening effect
     const bri = 1 - wetness * 0.24;
