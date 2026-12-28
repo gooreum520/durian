@@ -207,14 +207,15 @@
   }
 
   .dog-img {
-    position: relative;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
     object-position: bottom center;
     pointer-events: none;
     filter: drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16));
-    will-change: transform, filter;
+    will-change: transform, filter, opacity;
   }
 
   /* Curled sleeping pose darkened to match night bedroom lighting */
@@ -415,6 +416,7 @@
         <div class="dog-shadow" id="dogShadow"></div>
         <div class="dog-sprite-box" id="dogSpriteBox">
           <img class="dog-img" id="dogImg" src="front.png" alt="밤톨이" draggable="false" />
+          <img class="dog-img" id="dogChubbyImg" src="chubby_front.png" alt="후덕 밤톨이" draggable="false" style="opacity:0;" />
           <canvas class="sleep-canvas" id="sleepCanvas" width="280" height="280"></canvas>
           <div class="dirt-layer" id="dirtLayer"></div>
           <canvas class="foam-canvas" id="foamCanvas" width="280" height="280"></canvas>
@@ -517,9 +519,18 @@
   ensureSprite("front.png");
   ensureSprite("front_blink.png");
   setTimeout(() => {
-    ["front_l45.png", "front_l45_blink.png", "side_l.png", "side_l_blink.png", "back.png", "top.png", "sleep.png"].forEach(ensureSprite);
+    [
+      "front_l45.png", "front_l45_blink.png", "front_l45_tongue.png",
+      "front_tongue.png",
+      "side_l.png", "side_l_blink.png", "side_l_tongue.png",
+      "back.png", "top.png", "sleep.png",
+      "chubby_front.png", "chubby_front_blink.png", "chubby_front_tongue.png",
+      "chubby_front_l45.png", "chubby_front_l45_blink.png", "chubby_front_l45_tongue.png",
+      "chubby_side_l.png", "chubby_side_l_blink.png", "chubby_side_l_tongue.png",
+      "chubby_back.png", "chubby_top.png"
+    ].forEach(ensureSprite);
     Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
-  }, 350);
+  }, 300);
 
   // ── Real Sound Effects ──
   const SFX = {
@@ -585,6 +596,11 @@
   let happy = lsNum("bam_happy", 85);
   let hunger = lsNum("bam_hunger", 72);
   let clean = lsNum("bam_clean", 88);
+  let feedCount = lsNum("bam_feed_count", 0);
+  let chubbyLevel = Number(localStorage.getItem("bam_chubby") || 0) || 0; // 0..1 from eating 4 meals
+  let fluffLevel = Number(localStorage.getItem("bam_fluff") || 0) || 0;   // 0..1 from towel drying
+  let chubbyVis = Math.max(chubbyLevel, fluffLevel); // smooth crossfade opacity
+  let playPantTimer = 0;
 
   let mode = "pet";
   let lastRoom = "living";
@@ -641,6 +657,7 @@
   const thoughtText = document.getElementById("thoughtText");
   const dogWrap = document.getElementById("dogWrap");
   const dogImg = document.getElementById("dogImg");
+  const dogChubbyImg = document.getElementById("dogChubbyImg");
   const sleepCanvas = document.getElementById("sleepCanvas");
   const sleepCtx = sleepCanvas.getContext("2d");
   const dogSpriteBox = document.getElementById("dogSpriteBox");
@@ -688,6 +705,21 @@
     localStorage.setItem("bam_happy", String(Math.round(happy)));
     localStorage.setItem("bam_hunger", String(Math.round(hunger)));
     localStorage.setItem("bam_clean", String(Math.round(clean)));
+    localStorage.setItem("bam_feed_count", String(feedCount));
+    localStorage.setItem("bam_chubby", chubbyLevel.toFixed(3));
+    localStorage.setItem("bam_fluff", fluffLevel.toFixed(3));
+  }
+
+  function updateStatusHint() {
+    const isFat = chubbyLevel > 0.08;
+    const isFluff = fluffLevel > 0.08;
+    if (isFat && isFluff) {
+      hintLine.textContent = "통통하고 털도 부풀었어! 공놀이랑 빗질로 정리해 줘";
+    } else if (isFat) {
+      hintLine.textContent = "살이 쪘어! 놀기에서 공놀이해서 다시 홀쭉하게 만들어 줘";
+    } else if (isFluff) {
+      hintLine.textContent = "털이 부풀었어! 쓰다듬기에서 빗질해서 가라앉혀 줘";
+    }
   }
 
   function renderStats() {
@@ -736,6 +768,7 @@
     roomBg.classList.toggle("sleeping", isSleeping);
     nightTint.classList.toggle("show", isSleeping);
     dogImg.style.display = isSleeping ? "none" : "block";
+    dogChubbyImg.style.display = isSleeping ? "none" : "block";
     sleepCanvas.style.display = isSleeping ? "block" : "none";
     if (changed) {
       stopAllSFX();
@@ -756,7 +789,9 @@
   function applyAngle() {
     const a = ANGLES[angleIdx];
     ensureSprite(a.src);
+    ensureSprite("chubby_" + a.src);
     if (dogImg.getAttribute("src") !== a.src) dogImg.setAttribute("src", a.src);
+    if (dogChubbyImg.getAttribute("src") !== "chubby_" + a.src) dogChubbyImg.setAttribute("src", "chubby_" + a.src);
     if (foamAmount > 0 && angleIdx !== 0) clearFoam();
   }
 
@@ -988,6 +1023,7 @@
         dogX = 50; dogY = 78; targetX = 50; targetY = 78;
         hintLine.textContent = "조용히 재우는 중…";
       }
+      if (next !== "sleep") updateStatusHint();
       updateToolVisibility();
     });
   });
@@ -1056,7 +1092,9 @@
         }
         ballPhys.vx = Math.max(-360, Math.min(360, vxPct));
         ballPhys.vy = Math.max(-360, Math.min(360, vyPct));
+        playPantTimer = 3.2;
         playSFX("bounce", 80);
+        playContinuous("pant");
       } else if (toolName === "bone") {
         const curX = parseFloat(el.style.left) || 36;
         const curY = parseFloat(el.style.top) || 84;
@@ -1133,6 +1171,11 @@
         furCooldown = 0.08;
         spawnFurStrands(lx, ly, dx, dy, col);
         happy = Math.min(100, happy + 1.0);
+        if (activeTool === "brush" && fluffLevel > 0) {
+          fluffLevel = Math.max(0, fluffLevel - 0.075);
+          if (fluffLevel === 0) hintLine.textContent = "털이 차분하게 가라앉았어!";
+          else updateStatusHint();
+        }
         saveStats(); renderStats();
       }
       petFaceTimer = 1.0;
@@ -1151,7 +1194,10 @@
       if (!col) return;
       squash = Math.min(0.1, squash + 0.02);
       if (wetness > 0) {
-        wetness = Math.max(0, wetness - 0.032);
+        wetness = Math.max(0, wetness - 0.036);
+        fluffLevel = Math.min(1, fluffLevel + 0.045); // drying fluffs fur into chubby coat!
+        updateStatusHint();
+        saveStats();
       }
       if (foamAmount > 0) rinseFoam(0.06);
       playContinuous("pet");
@@ -1248,12 +1294,19 @@
       if (!ballChasePaused) {
         targetX = Math.max(18, Math.min(82, ballPhys.x));
         targetY = Math.max(42, Math.min(88, ballPhys.y));
+        playPantTimer = Math.max(playPantTimer, 0.5);
+        playContinuous("pant");
       }
 
       if (Math.hypot(ballPhys.vx, ballPhys.vy) < 8) {
         ballPhys.active = false;
         ballPhys.vx = 0; ballPhys.vy = 0;
         happy = Math.min(100, happy + 10);
+        if (chubbyLevel > 0) {
+          chubbyLevel = Math.max(0, chubbyLevel - 0.34); // play ball to slim back down!
+          if (chubbyLevel === 0) hintLine.textContent = "운동 완료! 다시 날씬해졌어!";
+          else updateStatusHint();
+        }
         saveStats(); renderStats();
         hop = 14;
       }
@@ -1313,8 +1366,18 @@
         } else if (foodTarget) {
           const isBowl = foodTarget.kind === "feed";
           const wasBack = (angleIdx === 3);
-          if (isBowl) clearFood();
-          else { foodTarget = null; resetTool("bone"); }
+          if (isBowl) {
+            clearFood();
+            feedCount += 1;
+            if (feedCount >= 4) {
+              chubbyLevel = 1;
+              feedCount = 0;
+              updateStatusHint();
+            }
+          } else {
+            foodTarget = null;
+            resetTool("bone");
+          }
           hunger = Math.min(100, hunger + (isBowl ? 26 : 16));
           happy = Math.min(100, happy + (isBowl ? 6 : 12));
           saveStats(); renderStats();
@@ -1337,26 +1400,42 @@
       }
     }
 
-    // Natural blinking across front, semi-side (45°), and side views!
+    // Expressions: tongue out during ball play (all front/45/side), closed eyes during petting/blink
     if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
-    const canBlink = !isSleeping && !isTopView && (angleIdx === 0 || angleIdx === 1 || angleIdx === 2 || angleIdx === 4 || angleIdx === 5);
-    if (canBlink && petFaceTimer <= 0) {
+    if (playPantTimer > 0) playPantTimer = Math.max(0, playPantTimer - dt);
+    const canFace = !isSleeping && !isTopView;
+    const canBlink = canFace && (angleIdx === 0 || angleIdx === 1 || angleIdx === 2 || angleIdx === 4 || angleIdx === 5);
+    if (canBlink && petFaceTimer <= 0 && playPantTimer <= 0) {
       if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
       else {
         nextBlinkIn -= dt;
         if (nextBlinkIn <= 0) { blinkTimer = 0.14; nextBlinkIn = 3.0 + Math.random() * 3.4; }
       }
     }
-    if (canBlink) {
-      const closed = (petFaceTimer > 0 && angleIdx === 0) || blinkTimer > 0;
-      let wantSrc = ANGLES[angleIdx].src;
-      if (closed) {
-        if (angleIdx === 0) wantSrc = "front_blink.png";
-        else if (angleIdx === 1 || angleIdx === 5) wantSrc = "front_l45_blink.png";
-        else if (angleIdx === 2 || angleIdx === 4) wantSrc = "side_l_blink.png";
+    if (canFace) {
+      const wantTongue = playPantTimer > 0 && canBlink;
+      const wantBlink = !wantTongue && ((petFaceTimer > 0 && angleIdx === 0) || blinkTimer > 0);
+      let base = ANGLES[angleIdx].src;
+      let cbase = "chubby_" + base;
+      if (wantTongue) {
+        if (angleIdx === 0) { base = "front_tongue.png"; cbase = "chubby_front_tongue.png"; }
+        else if (angleIdx === 1 || angleIdx === 5) { base = "front_l45_tongue.png"; cbase = "chubby_front_l45_tongue.png"; }
+        else if (angleIdx === 2 || angleIdx === 4) { base = "side_l_tongue.png"; cbase = "chubby_side_l_tongue.png"; }
+      } else if (wantBlink) {
+        if (angleIdx === 0) { base = "front_blink.png"; cbase = "chubby_front_blink.png"; }
+        else if (angleIdx === 1 || angleIdx === 5) { base = "front_l45_blink.png"; cbase = "chubby_front_l45_blink.png"; }
+        else if (angleIdx === 2 || angleIdx === 4) { base = "side_l_blink.png"; cbase = "chubby_side_l_blink.png"; }
       }
-      if (dogImg.getAttribute("src") !== wantSrc) dogImg.setAttribute("src", wantSrc);
+      if (dogImg.getAttribute("src") !== base) dogImg.setAttribute("src", base);
+      if (dogChubbyImg.getAttribute("src") !== cbase) dogChubbyImg.setAttribute("src", cbase);
     }
+
+    // Smooth opacity crossfade between slim & chubby/fluffy Bamtol
+    const targetChubby = Math.max(chubbyLevel, fluffLevel);
+    chubbyVis += (targetChubby - chubbyVis) * Math.min(1, dt * 4.5);
+    if (Math.abs(targetChubby - chubbyVis) < 0.004) chubbyVis = targetChubby;
+    dogChubbyImg.style.opacity = chubbyVis.toFixed(3);
+    dogImg.style.opacity = (1 - chubbyVis * 0.92).toFixed(3);
 
     // Spring motion
     squash *= Math.pow(0.02, dt);
@@ -1370,13 +1449,17 @@
     dogWrap.style.left = dogX + "%";
     dogWrap.style.top = dogY + "%";
     dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${1 - squash + breathe})`;
-    dogImg.style.transform = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
+    const flipX = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
+    dogImg.style.transform = flipX;
+    dogChubbyImg.style.transform = flipX;
 
-    // Wet fur darkening
+    // Wet fur darkening (applied to both layers!)
     const bri = 1 - wetness * 0.28;
     const sat = 1 + wetness * 0.18;
     const con = 1 + wetness * 0.08;
-    dogImg.style.filter = `drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16)) brightness(${bri.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
+    const filt = `drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16)) brightness(${bri.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
+    dogImg.style.filter = filt;
+    dogChubbyImg.style.filter = filt;
 
     // FIXED Curled sleeping pose back-breathing (lifts rounded back visibly up & down!)
     if (isSleeping && spriteData["sleep.png"] && spriteData["sleep.png"].ready) {
