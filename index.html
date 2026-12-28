@@ -1803,7 +1803,7 @@
     }
 
     // Autonomous poop sequence (anywhere EXCEPT bathroom & sleep!)
-    const canPoopHere = (currentRoom !== "bathroom" && mode !== "sleep" && !isSleeping);
+    const canPoopHere = (lastRoom !== "bathroom" && mode !== "sleep" && !isSleeping);
     if (!canPoopHere && poopState !== "idle") {
       poopState = "idle";
       poopTimer = 0;
