@@ -121,33 +121,27 @@
   }
   .night-tint.show { opacity: 1; }
 
-  .angle-bar {
+  /* Call Bamtol button at bottom-right of screen */
+  .call-btn {
     position: absolute;
-    z-index: 18;
-    right: 8px;
-    top: 8px;
-    display: flex;
-    gap: 5px;
-  }
-  .angle-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1.5px solid #d5bfa8;
-    background: rgba(255, 251, 245, 0.86);
-    color: #6d5342;
-    font-size: 11px;
+    z-index: 22;
+    right: 10px;
+    bottom: 10px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 2px solid #c9a788;
+    background: rgba(255, 250, 242, 0.94);
+    color: #5b4333;
+    font-family: inherit;
+    font-size: 11.5px;
     font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     cursor: pointer;
+    box-shadow: 0 3px 0 #c9a788, 0 5px 12px rgba(78, 52, 32, 0.16);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
-  .angle-btn:active { transform: scale(0.92); }
-  .angle-btn.active {
-    background: #d8a27c;
-    border-color: #b9825c;
-    color: #fff;
+  .call-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #c9a788;
   }
 
   .thought-wrap {
@@ -409,11 +403,7 @@
       <img class="room-bg" id="roomBg" src="living_room.jpg" alt="방 배경" draggable="false" />
       <div class="night-tint" id="nightTint"></div>
 
-      <div class="angle-bar">
-        <button class="angle-btn" id="rotLeftBtn" type="button" aria-label="왼쪽 돌리기">◀</button>
-        <button class="angle-btn" id="rotRightBtn" type="button" aria-label="오른쪽 돌리기">▶</button>
-        <button class="angle-btn" id="topViewBtn" type="button" aria-label="위에서 보기">위</button>
-      </div>
+      <button class="call-btn" id="callBtn" type="button">밤톨이 부르기</button>
 
       <div class="thought-wrap" id="thoughtWrap">
         <div class="thought-bubble" id="thoughtText">심심해</div>
@@ -432,15 +422,15 @@
       </div>
 
       <!-- Petting brush (living room - pet mode) -->
-      <div class="tool visible" id="brushTool" style="width:58px;height:58px;left:84%;top:84%;">
+      <div class="tool visible" id="brushTool" style="width:58px;height:58px;left:15%;top:84%;">
         <img src="dog_brush.png" alt="빗" draggable="false" />
       </div>
 
       <!-- Play mode items (living room - play mode) -->
-      <div class="tool" id="ballTool" style="width:50px;height:48px;left:18%;top:84%;">
+      <div class="tool" id="ballTool" style="width:50px;height:48px;left:16%;top:84%;">
         <img src="ball.png" alt="공" draggable="false" />
       </div>
-      <div class="tool" id="boneTool" style="width:58px;height:52px;left:82%;top:84%;">
+      <div class="tool" id="boneTool" style="width:56px;height:50px;left:36%;top:84%;">
         <img src="bone_treat.png" alt="뼈다귀 간식" draggable="false" />
       </div>
 
@@ -448,10 +438,10 @@
       <div class="tool" id="showerTool" style="width:72px;height:68px;left:15%;top:35%;">
         <img src="shower_head.png" alt="샤워기" draggable="false" />
       </div>
-      <div class="tool" id="shampooTool" style="width:58px;height:62px;left:50%;top:86%;">
+      <div class="tool" id="shampooTool" style="width:56px;height:60px;left:16%;top:84%;">
         <img src="shampoo.png" alt="샴푸" draggable="false" />
       </div>
-      <div class="tool" id="towelTool" style="width:66px;height:56px;left:84%;top:85%;">
+      <div class="tool" id="towelTool" style="width:64px;height:54px;left:37%;top:85%;">
         <img src="towel.png" alt="수건" draggable="false" />
       </div>
 
@@ -527,11 +517,11 @@
   ensureSprite("front.png");
   ensureSprite("front_blink.png");
   setTimeout(() => {
-    ["front_l45.png", "side_l.png", "back.png", "top.png", "sleep.png"].forEach(ensureSprite);
+    ["front_l45.png", "front_l45_blink.png", "side_l.png", "side_l_blink.png", "back.png", "top.png", "sleep.png"].forEach(ensureSprite);
     Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
-  }, 400);
+  }, 350);
 
-  // ── Real Sound Effects (NO fake mass-unlock that plays everything at once!) ──
+  // ── Real Sound Effects ──
   const SFX = {
     bark:   new Audio("bark.mp3"),
     whine:  new Audio("whine.mp3"),
@@ -540,8 +530,12 @@
     shower: new Audio("shower.mp3"),
     bubble: new Audio("bubble.mp3"),
     pant:   new Audio("pant.mp3?v=4"),
+    bounce: new Audio("bounce.mp3"),
+    click:  new Audio("click.mp3"),
+    snore:  new Audio("snore.mp3"),
   };
   SFX.shower.loop = true;
+  SFX.snore.loop = true;
   SFX.shower.volume = 0.52;
   SFX.bubble.volume = 0.62;
   SFX.pet.volume = 0.65;
@@ -549,6 +543,9 @@
   SFX.eat.volume = 0.72;
   SFX.bark.volume = 0.72;
   SFX.whine.volume = 0.62;
+  SFX.bounce.volume = 0.58;
+  SFX.click.volume = 0.52;
+  SFX.snore.volume = 0.45;
 
   function playSFX(key, minGapMs = 0) {
     const a = SFX[key];
@@ -621,6 +618,8 @@
   let velX = 0, velY = 0; // px/sec for throwing ball!
   let furCooldown = 0;
   let foamCooldown = 0;
+  let ballChasePaused = false;
+  let calledHome = false;
   let foodEl = null, foodTarget = null;
 
   // Bouncing Ball Physics (in % of stage width/height)
@@ -657,7 +656,7 @@
   const happyNum = document.getElementById("happyNum");
   const hungerNum = document.getElementById("hungerNum");
   const cleanNum = document.getElementById("cleanNum");
-  const topViewBtn = document.getElementById("topViewBtn");
+  const callBtn = document.getElementById("callBtn");
 
   const brushTool = document.getElementById("brushTool");
   const ballTool = document.getElementById("ballTool");
@@ -667,12 +666,12 @@
   const towelTool = document.getElementById("towelTool");
 
   const TOOL_HOME = {
-    brush:   { el: brushTool,   left: 84, top: 84 },
-    ball:    { el: ballTool,    left: 18, top: 84 },
-    bone:    { el: boneTool,    left: 82, top: 84 },
+    brush:   { el: brushTool,   left: 15, top: 84 },
+    ball:    { el: ballTool,    left: 16, top: 84 },
+    bone:    { el: boneTool,    left: 36, top: 84 },
     shower:  { el: showerTool,  left: 15, top: 35 },
-    shampoo: { el: shampooTool, left: 50, top: 86 },
-    towel:   { el: towelTool,   left: 84, top: 85 },
+    shampoo: { el: shampooTool, left: 16, top: 84 },
+    towel:   { el: towelTool,   left: 37, top: 85 },
   };
 
   function resizeFX() {
@@ -749,21 +748,15 @@
       ensureSprite("sleep.png");
       clearFoam();
       stopAllSFX();
+      try { SFX.snore.play().catch(() => {}); } catch (e) {}
     }
     updateToolVisibility();
   }
 
   function applyAngle() {
-    if (isTopView) {
-      ensureSprite("top.png");
-      if (dogImg.getAttribute("src") !== "top.png") dogImg.setAttribute("src", "top.png");
-      topViewBtn.classList.add("active");
-    } else {
-      const a = ANGLES[angleIdx];
-      ensureSprite(a.src);
-      if (dogImg.getAttribute("src") !== a.src) dogImg.setAttribute("src", a.src);
-      topViewBtn.classList.remove("active");
-    }
+    const a = ANGLES[angleIdx];
+    ensureSprite(a.src);
+    if (dogImg.getAttribute("src") !== a.src) dogImg.setAttribute("src", a.src);
     if (foamAmount > 0 && angleIdx !== 0) clearFoam();
   }
 
@@ -918,15 +911,18 @@
     if (touchTrail.length > 22) touchTrail.shift();
   }
 
-  // ── Angle Buttons ──
-  document.getElementById("rotLeftBtn").addEventListener("click", () => {
-    isTopView = false; angleIdx = (angleIdx + 1) % ANGLES.length; applyAngle(); squash = 0.07;
-  });
-  document.getElementById("rotRightBtn").addEventListener("click", () => {
-    isTopView = false; angleIdx = (angleIdx + ANGLES.length - 1) % ANGLES.length; applyAngle(); squash = 0.07;
-  });
-  topViewBtn.addEventListener("click", () => {
-    isTopView = !isTopView; applyAngle(); squash = 0.08; hop = 6;
+  // ── Call Bamtol Button (bottom-right) ──
+  callBtn.addEventListener("click", () => {
+    playSFX("click");
+    if (isSleeping) return;
+    playSFX("bark", 300);
+    ballChasePaused = true;
+    calledHome = true;
+    foodTarget = null;
+    targetX = 50;
+    targetY = 76;
+    isTopView = false;
+    hop = 10;
   });
 
   // ── Food Bowl (kitchen - feed mode) ──
@@ -935,8 +931,8 @@
   }
   function placeBowl(xPct, yPct) {
     clearFood();
-    const cx = Math.max(20, Math.min(80, xPct));
-    const cy = Math.max(66, Math.min(88, yPct));
+    const cx = Math.max(18, Math.min(82, xPct));
+    const cy = Math.max(46, Math.min(88, yPct));
     foodEl = document.createElement("div");
     foodEl.className = "food-prop";
     foodEl.style.width = "76px";
@@ -949,19 +945,23 @@
     foodEl.appendChild(img);
     stage.appendChild(foodEl);
     foodTarget = { x: cx, y: cy, kind: "feed" };
+    calledHome = false;
     targetX = cx;
     targetY = cy;
     isTopView = false;
   }
 
-  // ── Mode Buttons ──
+  // ── Mode Buttons (all play click SFX!) ──
   document.querySelectorAll(".actions button").forEach(btn => {
     btn.addEventListener("click", () => {
+      playSFX("click");
       const next = btn.dataset.mode;
       mode = next;
       document.querySelectorAll(".actions button").forEach(b => b.classList.toggle("active", b === btn));
       clearFood();
       ballPhys.active = false;
+      ballChasePaused = false;
+      calledHome = false;
       resetTool("ball");
       resetTool("bone");
 
@@ -1040,26 +1040,28 @@
       const sr = stage.getBoundingClientRect();
 
       if (toolName === "ball") {
-        const curX = parseFloat(el.style.left) || 18;
+        const curX = parseFloat(el.style.left) || 16;
         const curY = parseFloat(el.style.top) || 84;
         ballPhys.active = true;
+        ballChasePaused = false;
+        calledHome = false;
         ballPhys.x = curX;
         ballPhys.y = curY;
-        // Convert drag velocity (px/s) into %/s with lively bounce boost
-        let vxPct = (velX / sr.width) * 100 * 1.15;
-        let vyPct = (velY / sr.height) * 100 * 1.15;
-        // If just tapped without dragging, toss diagonally toward top wall!
-        if (Math.hypot(vxPct, vyPct) < 28) {
-          vxPct = (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60);
-          vyPct = -(110 + Math.random() * 60);
+        // Livelier & faster throw speed!
+        let vxPct = (velX / sr.width) * 100 * 1.65;
+        let vyPct = (velY / sr.height) * 100 * 1.65;
+        if (Math.hypot(vxPct, vyPct) < 42) {
+          vxPct = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 80);
+          vyPct = -(180 + Math.random() * 80);
         }
-        ballPhys.vx = Math.max(-240, Math.min(240, vxPct));
-        ballPhys.vy = Math.max(-240, Math.min(240, vyPct));
-        playSFX("bark", 1200);
+        ballPhys.vx = Math.max(-360, Math.min(360, vxPct));
+        ballPhys.vy = Math.max(-360, Math.min(360, vyPct));
+        playSFX("bounce", 80);
       } else if (toolName === "bone") {
-        const curX = parseFloat(el.style.left) || 82;
+        const curX = parseFloat(el.style.left) || 36;
         const curY = parseFloat(el.style.top) || 84;
-        foodTarget = { x: curX, y: Math.max(58, Math.min(90, curY)), kind: "bone" };
+        calledHome = false;
+        foodTarget = { x: curX, y: Math.max(44, Math.min(90, curY)), kind: "bone" };
         targetX = foodTarget.x;
         targetY = foodTarget.y;
         isTopView = false;
@@ -1085,7 +1087,7 @@
 
   // ── Stage Direct Pointer Events ──
   stage.addEventListener("pointerdown", e => {
-    if (e.target.closest(".angle-bar") || e.target.closest(".tool")) return;
+    if (e.target.closest(".call-btn") || e.target.closest(".tool")) return;
     pointerDown = true;
     lastPX = e.clientX;
     lastPY = e.clientY;
@@ -1219,31 +1221,36 @@
       if (nextThoughtIn <= 0) maybeShowThought();
     }
 
-    // Bouncing ball physics against all 4 square walls!
+    // Faster bouncing ball physics against all 4 square walls with bounce SFX!
     if (ballPhys.active && activeTool !== "ball") {
       ballPhys.x += ballPhys.vx * dt;
       ballPhys.y += ballPhys.vy * dt;
-      const minX = 9, maxX = 91, minY = 12, maxY = 90;
-      if (ballPhys.x < minX) { ballPhys.x = minX; ballPhys.vx = Math.abs(ballPhys.vx) * 0.80; }
-      if (ballPhys.x > maxX) { ballPhys.x = maxX; ballPhys.vx = -Math.abs(ballPhys.vx) * 0.80; }
-      if (ballPhys.y < minY) { ballPhys.y = minY; ballPhys.vy = Math.abs(ballPhys.vy) * 0.80; }
-      if (ballPhys.y > maxY) { ballPhys.y = maxY; ballPhys.vy = -Math.abs(ballPhys.vy) * 0.80; }
+      const minX = 8, maxX = 92, minY = 10, maxY = 91;
+      let hitWall = false;
+      if (ballPhys.x < minX) { ballPhys.x = minX; ballPhys.vx = Math.abs(ballPhys.vx) * 0.86; hitWall = true; }
+      if (ballPhys.x > maxX) { ballPhys.x = maxX; ballPhys.vx = -Math.abs(ballPhys.vx) * 0.86; hitWall = true; }
+      if (ballPhys.y < minY) { ballPhys.y = minY; ballPhys.vy = Math.abs(ballPhys.vy) * 0.86; hitWall = true; }
+      if (ballPhys.y > maxY) { ballPhys.y = maxY; ballPhys.vy = -Math.abs(ballPhys.vy) * 0.86; hitWall = true; }
+      if (hitWall && Math.hypot(ballPhys.vx, ballPhys.vy) > 18) {
+        playSFX("bounce", 75);
+      }
 
-      // Gradual floor/air friction
-      const drag = Math.pow(0.28, dt);
+      const drag = Math.pow(0.38, dt);
       ballPhys.vx *= drag;
       ballPhys.vy *= drag;
-      ballPhys.rot += (ballPhys.vx * 3.5) * dt;
+      ballPhys.rot += (ballPhys.vx * 4.2) * dt;
 
       ballTool.style.left = ballPhys.x + "%";
       ballTool.style.top = ballPhys.y + "%";
       ballTool.style.transform = `translate(-50%, -50%) rotate(${ballPhys.rot.toFixed(1)}deg)`;
 
-      // Bamtol chases the bouncing ball in real time!
-      targetX = Math.max(20, Math.min(80, ballPhys.x));
-      targetY = Math.max(46, Math.min(88, ballPhys.y));
+      // Bamtol chases the bouncing ball unless called back to center
+      if (!ballChasePaused) {
+        targetX = Math.max(18, Math.min(82, ballPhys.x));
+        targetY = Math.max(42, Math.min(88, ballPhys.y));
+      }
 
-      if (Math.hypot(ballPhys.vx, ballPhys.vy) < 5) {
+      if (Math.hypot(ballPhys.vx, ballPhys.vy) < 8) {
         ballPhys.active = false;
         ballPhys.vx = 0; ballPhys.vy = 0;
         happy = Math.min(100, happy + 10);
@@ -1277,29 +1284,41 @@
       }
     }
 
-    // Autonomous walking / chasing
+    // Autonomous walking / chasing / running back when called
     const dist = Math.hypot(targetX - dogX, targetY - dogY);
     if (dist > 1.4 && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
       isWalking = true;
-      const speed = (foodTarget || ballPhys.active) ? 30 : 11;
+      const speed = calledHome ? 48 : ((foodTarget || ballPhys.active) ? 38 : 11);
       const vx = ((targetX - dogX) / dist) * speed * dt;
       const vy = ((targetY - dogY) / dist) * speed * dt;
       dogX += vx;
       dogY += vy;
-      if (Math.abs(vx) > Math.abs(vy) * 0.5) angleIdx = vx < 0 ? 2 : 4;
-      else angleIdx = vy > 0 ? 0 : 3;
+      // Accurate directional sprite mapping using travel angle (front / 45° / side / back)
+      const deg = (Math.atan2(vy, vx) * 180) / Math.PI; // 0=right, 90=down, -90=up, ±180=left
+      if (deg >= 62 && deg <= 118) angleIdx = 0;         // straight down -> front
+      else if (deg > 118 && deg < 158) angleIdx = 1;     // down-left -> front_l45
+      else if (deg >= 158 || deg <= -152) angleIdx = 2;  // left -> side_l
+      else if (deg > -152 && deg < -28) angleIdx = 3;    // up / diagonal up -> back
+      else if (deg >= -28 && deg <= 22) angleIdx = 4;    // right -> side_l (flipped)
+      else angleIdx = 5;                                 // down-right -> front_l45 (flipped)
       applyAngle();
     } else {
       if (isWalking) {
         isWalking = false;
-        if (foodTarget) {
+        if (calledHome) {
+          calledHome = false;
+          angleIdx = 0;
+          applyAngle();
+          hop = 12;
+        } else if (foodTarget) {
           const isBowl = foodTarget.kind === "feed";
+          const wasBack = (angleIdx === 3);
           if (isBowl) clearFood();
           else { foodTarget = null; resetTool("bone"); }
           hunger = Math.min(100, hunger + (isBowl ? 26 : 16));
           happy = Math.min(100, happy + (isBowl ? 6 : 12));
           saveStats(); renderStats();
-          angleIdx = 0; applyAngle();
+          if (!wasBack) { angleIdx = 0; applyAngle(); }
           hop = 12;
           playSFX("eat", 300);
         }
@@ -1318,17 +1337,24 @@
       }
     }
 
-    // Expressions: closed eyes during petting/brushing & natural blinking
+    // Natural blinking across front, semi-side (45°), and side views!
     if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
-    if (!isSleeping && !isTopView && angleIdx === 0 && petFaceTimer <= 0) {
+    const canBlink = !isSleeping && !isTopView && (angleIdx === 0 || angleIdx === 1 || angleIdx === 2 || angleIdx === 4 || angleIdx === 5);
+    if (canBlink && petFaceTimer <= 0) {
       if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
       else {
         nextBlinkIn -= dt;
         if (nextBlinkIn <= 0) { blinkTimer = 0.14; nextBlinkIn = 3.0 + Math.random() * 3.4; }
       }
     }
-    if (!isSleeping && !isTopView && angleIdx === 0) {
-      const wantSrc = (petFaceTimer > 0 || blinkTimer > 0) ? "front_blink.png" : "front.png";
+    if (canBlink) {
+      const closed = (petFaceTimer > 0 && angleIdx === 0) || blinkTimer > 0;
+      let wantSrc = ANGLES[angleIdx].src;
+      if (closed) {
+        if (angleIdx === 0) wantSrc = "front_blink.png";
+        else if (angleIdx === 1 || angleIdx === 5) wantSrc = "front_l45_blink.png";
+        else if (angleIdx === 2 || angleIdx === 4) wantSrc = "side_l_blink.png";
+      }
       if (dogImg.getAttribute("src") !== wantSrc) dogImg.setAttribute("src", wantSrc);
     }
 
