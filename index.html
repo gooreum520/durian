@@ -886,7 +886,9 @@
     if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
     const u = (clientX - r.left) / r.width;
     const v = (clientY - r.top) / r.height;
-    const src = isTopView ? "top.png" : ANGLES[angleIdx].src;
+    const baseSrc = isTopView ? "top.png" : ANGLES[angleIdx].src;
+    const src = (chubbyVis > 0.15 && !isTopView && spriteData["chubby_" + baseSrc] && spriteData["chubby_" + baseSrc].ready)
+      ? "chubby_" + baseSrc : baseSrc;
     const buf = spriteData[src];
     if (!buf || !buf.ready) return false;
     const sampleU = (!isTopView && ANGLES[angleIdx].flip) ? 1 - u : u;
@@ -895,7 +897,7 @@
       Math.max(0, Math.min(buf.h - 1, Math.floor(v * buf.h))),
       1, 1
     ).data[3];
-    if (alpha < 100) return false;
+    if (alpha < 40) return false;
 
     const fw = foamCanvas.width, fh = foamCanvas.height;
     const cx = u * fw, cy = v * fh;
@@ -1291,7 +1293,7 @@
       if (hitWall && Math.hypot(ballPhys.vx, ballPhys.vy) > 18) {
         playSFX("bounce", 75);
         if (chubbyLevel > 0) {
-          chubbyLevel = Math.max(0, chubbyLevel - 1 / 3); // 3 wall bounces -> slim!
+          chubbyLevel = Math.max(0, chubbyLevel - 1 / 6); // 6 wall bounces -> slim!
           if (chubbyLevel <= 0.01) {
             chubbyLevel = 0;
             hintLine.textContent = "운동 완료! 다시 날씬해졌어!";
@@ -1323,11 +1325,6 @@
         ballPhys.active = false;
         ballPhys.vx = 0; ballPhys.vy = 0;
         happy = Math.min(100, happy + 10);
-        if (chubbyLevel > 0) {
-          chubbyLevel = Math.max(0, chubbyLevel - 0.34);
-          if (chubbyLevel <= 0.01) { chubbyLevel = 0; hintLine.textContent = "운동 완료! 다시 날씬해졌어!"; }
-          else updateStatusHint();
-        }
         // Face front happily with tongue out when ball play finishes!
         angleIdx = 0;
         applyAngle();
@@ -1366,28 +1363,36 @@
     // Autonomous walking / chasing / running back when called
     const dist = Math.hypot(targetX - dogX, targetY - dogY);
     if (angleHoldTimer > 0) angleHoldTimer = Math.max(0, angleHoldTimer - dt);
-    if (dist > 3.0 && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
+    const stopDist = ballPhys.active ? 5.2 : 2.6;
+    if (dist > stopDist && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
       isWalking = true;
-      const speed = calledHome ? 48 : ((foodTarget || ballPhys.active) ? 38 : 11);
-      const step = Math.min(dist, speed * dt);
-      const vx = ((targetX - dogX) / dist) * step;
-      const vy = ((targetY - dogY) / dist) * step;
-      dogX += vx;
-      dogY += vy;
-      // Throttle direction flips during rapid ball bounces to eliminate jitter/lag!
-      if (angleHoldTimer <= 0) {
-        const deg = (Math.atan2(vy, vx) * 180) / Math.PI; // 0=right, 90=down, -90=up, ±180=left
+      const speed = calledHome ? 46 : (foodTarget ? 36 : (ballPhys.active ? 32 : 11));
+      const lerpAmt = Math.min(1, dt * (ballPhys.active ? 5.2 : 8.0));
+      const vx = (targetX - dogX) * lerpAmt;
+      const vy = (targetY - dogY) * lerpAmt;
+      const step = Math.hypot(vx, vy);
+      const maxStep = speed * dt;
+      if (step > maxStep && step > 0.001) {
+        dogX += (vx / step) * maxStep;
+        dogY += (vy / step) * maxStep;
+      } else {
+        dogX += vx;
+        dogY += vy;
+      }
+      // Smooth direction changes with generous cooldown during rapid ball bounces
+      if (angleHoldTimer <= 0 && step > 0.18) {
+        const deg = (Math.atan2(vy, vx) * 180) / Math.PI;
         let nextAngle = 0;
-        if (deg >= 62 && deg <= 118) nextAngle = 0;         // straight down -> front
-        else if (deg > 118 && deg < 158) nextAngle = 1;     // down-left -> front_l45
-        else if (deg >= 158 || deg <= -152) nextAngle = 2;  // left -> side_l
-        else if (deg > -152 && deg < -28) nextAngle = 3;    // up / diagonal up -> back
-        else if (deg >= -28 && deg <= 22) nextAngle = 4;    // right -> side_l (flipped)
-        else nextAngle = 5;                                 // down-right -> front_l45 (flipped)
+        if (deg >= 62 && deg <= 118) nextAngle = 0;
+        else if (deg > 118 && deg < 158) nextAngle = 1;
+        else if (deg >= 158 || deg <= -152) nextAngle = 2;
+        else if (deg > -152 && deg < -28) nextAngle = 3;
+        else if (deg >= -28 && deg <= 22) nextAngle = 4;
+        else nextAngle = 5;
         if (nextAngle !== angleIdx) {
           angleIdx = nextAngle;
           applyAngle();
-          angleHoldTimer = ballPhys.active ? 0.16 : 0.08;
+          angleHoldTimer = ballPhys.active ? 0.24 : 0.10;
         }
       }
     } else {
