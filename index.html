@@ -601,6 +601,7 @@
   let fluffLevel = Number(localStorage.getItem("bam_fluff") || 0) || 0;   // 0..1 from towel drying
   let chubbyVis = Math.max(chubbyLevel, fluffLevel); // smooth crossfade opacity
   let playPantTimer = 0;
+  let angleHoldTimer = 0;
 
   let mode = "pet";
   let lastRoom = "living";
@@ -1172,9 +1173,11 @@
         spawnFurStrands(lx, ly, dx, dy, col);
         happy = Math.min(100, happy + 1.0);
         if (activeTool === "brush" && fluffLevel > 0) {
-          fluffLevel = Math.max(0, fluffLevel - 0.075);
-          if (fluffLevel === 0) hintLine.textContent = "털이 차분하게 가라앉았어!";
-          else updateStatusHint();
+          fluffLevel = Math.max(0, fluffLevel - 0.04); // ~2s of brushing (25 * 0.08s) -> sleek!
+          if (fluffLevel <= 0.01) {
+            fluffLevel = 0;
+            hintLine.textContent = "털이 차분하게 가라앉았어!";
+          } else updateStatusHint();
         }
         saveStats(); renderStats();
       }
@@ -1279,6 +1282,16 @@
       if (ballPhys.y > maxY) { ballPhys.y = maxY; ballPhys.vy = -Math.abs(ballPhys.vy) * 0.86; hitWall = true; }
       if (hitWall && Math.hypot(ballPhys.vx, ballPhys.vy) > 18) {
         playSFX("bounce", 75);
+        if (chubbyLevel > 0) {
+          chubbyLevel = Math.max(0, chubbyLevel - 1 / 3); // 3 wall bounces -> slim!
+          if (chubbyLevel <= 0.01) {
+            chubbyLevel = 0;
+            hintLine.textContent = "운동 완료! 다시 날씬해졌어!";
+          } else {
+            updateStatusHint();
+          }
+          saveStats();
+        }
       }
 
       const drag = Math.pow(0.38, dt);
@@ -1303,10 +1316,15 @@
         ballPhys.vx = 0; ballPhys.vy = 0;
         happy = Math.min(100, happy + 10);
         if (chubbyLevel > 0) {
-          chubbyLevel = Math.max(0, chubbyLevel - 0.34); // play ball to slim back down!
-          if (chubbyLevel === 0) hintLine.textContent = "운동 완료! 다시 날씬해졌어!";
+          chubbyLevel = Math.max(0, chubbyLevel - 0.34);
+          if (chubbyLevel <= 0.01) { chubbyLevel = 0; hintLine.textContent = "운동 완료! 다시 날씬해졌어!"; }
           else updateStatusHint();
         }
+        // Face front happily with tongue out when ball play finishes!
+        angleIdx = 0;
+        applyAngle();
+        playPantTimer = 3.5;
+        playContinuous("pant");
         saveStats(); renderStats();
         hop = 14;
       }
@@ -1339,22 +1357,31 @@
 
     // Autonomous walking / chasing / running back when called
     const dist = Math.hypot(targetX - dogX, targetY - dogY);
-    if (dist > 1.4 && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
+    if (angleHoldTimer > 0) angleHoldTimer = Math.max(0, angleHoldTimer - dt);
+    if (dist > 3.0 && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
       isWalking = true;
       const speed = calledHome ? 48 : ((foodTarget || ballPhys.active) ? 38 : 11);
-      const vx = ((targetX - dogX) / dist) * speed * dt;
-      const vy = ((targetY - dogY) / dist) * speed * dt;
+      const step = Math.min(dist, speed * dt);
+      const vx = ((targetX - dogX) / dist) * step;
+      const vy = ((targetY - dogY) / dist) * step;
       dogX += vx;
       dogY += vy;
-      // Accurate directional sprite mapping using travel angle (front / 45° / side / back)
-      const deg = (Math.atan2(vy, vx) * 180) / Math.PI; // 0=right, 90=down, -90=up, ±180=left
-      if (deg >= 62 && deg <= 118) angleIdx = 0;         // straight down -> front
-      else if (deg > 118 && deg < 158) angleIdx = 1;     // down-left -> front_l45
-      else if (deg >= 158 || deg <= -152) angleIdx = 2;  // left -> side_l
-      else if (deg > -152 && deg < -28) angleIdx = 3;    // up / diagonal up -> back
-      else if (deg >= -28 && deg <= 22) angleIdx = 4;    // right -> side_l (flipped)
-      else angleIdx = 5;                                 // down-right -> front_l45 (flipped)
-      applyAngle();
+      // Throttle direction flips during rapid ball bounces to eliminate jitter/lag!
+      if (angleHoldTimer <= 0) {
+        const deg = (Math.atan2(vy, vx) * 180) / Math.PI; // 0=right, 90=down, -90=up, ±180=left
+        let nextAngle = 0;
+        if (deg >= 62 && deg <= 118) nextAngle = 0;         // straight down -> front
+        else if (deg > 118 && deg < 158) nextAngle = 1;     // down-left -> front_l45
+        else if (deg >= 158 || deg <= -152) nextAngle = 2;  // left -> side_l
+        else if (deg > -152 && deg < -28) nextAngle = 3;    // up / diagonal up -> back
+        else if (deg >= -28 && deg <= 22) nextAngle = 4;    // right -> side_l (flipped)
+        else nextAngle = 5;                                 // down-right -> front_l45 (flipped)
+        if (nextAngle !== angleIdx) {
+          angleIdx = nextAngle;
+          applyAngle();
+          angleHoldTimer = ballPhys.active ? 0.16 : 0.08;
+        }
+      }
     } else {
       if (isWalking) {
         isWalking = false;
@@ -1428,12 +1455,12 @@
       if (dogChubbyImg.getAttribute("src") !== cbase) dogChubbyImg.setAttribute("src", cbase);
     }
 
-    // Smooth opacity crossfade between slim & chubby/fluffy Bamtol
+    // Keep slim base layer 100% opaque ALWAYS; ONLY crossfade outer chubby/fluffy coat!
     const targetChubby = Math.max(chubbyLevel, fluffLevel);
     chubbyVis += (targetChubby - chubbyVis) * Math.min(1, dt * 4.5);
     if (Math.abs(targetChubby - chubbyVis) < 0.004) chubbyVis = targetChubby;
+    dogImg.style.opacity = "1";
     dogChubbyImg.style.opacity = chubbyVis.toFixed(3);
-    dogImg.style.opacity = (1 - chubbyVis * 0.92).toFixed(3);
 
     // Spring motion
     squash *= Math.pow(0.02, dt);
