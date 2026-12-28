@@ -247,11 +247,10 @@
   }
   .dirt-dot {
     position: absolute;
-    width: 7px;
-    height: 6px;
     border-radius: 50%;
-    background: rgba(110, 82, 56, 0.44);
-    filter: blur(0.6px);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 42% 40%, rgba(56, 46, 40, 0.72) 0%, rgba(72, 58, 48, 0.42) 52%, rgba(72, 58, 48, 0) 100%);
+    filter: blur(1.2px);
   }
 
   /* Draggable room tools (smaller than Bamtol) */
@@ -733,13 +732,23 @@
 
   function renderDirt() {
     dirtLayer.innerHTML = "";
-    const count = clean < 45 ? 5 : clean < 70 ? 2 : 0;
-    const spots = [[38,44],[62,48],[46,66],[58,62],[34,58]];
+    if (isSleeping) return;
+    // Gradual charcoal soot smudges as clean drops (more smudges + darker as clean falls!)
+    const dirtAmt = Math.max(0, Math.min(1, (88 - clean) / 68)); // starts appearing below clean 88
+    const spots = [
+      [35, 58, 22, 18], [63, 56, 20, 17], [46, 68, 26, 18], [58, 66, 22, 16],
+      [38, 42, 18, 15], [61, 44, 17, 14], [49, 54, 24, 17], [42, 76, 20, 15],
+    ];
+    const count = Math.ceil(dirtAmt * spots.length);
     for (let i = 0; i < count; i++) {
+      const [lx, ty, w, h] = spots[i];
       const d = document.createElement("div");
       d.className = "dirt-dot";
-      d.style.left = spots[i][0] + "%";
-      d.style.top = spots[i][1] + "%";
+      d.style.left = lx + "%";
+      d.style.top = ty + "%";
+      d.style.width = w + "px";
+      d.style.height = h + "px";
+      d.style.opacity = Math.min(1, 0.35 + dirtAmt * 0.65).toFixed(2);
       dirtLayer.appendChild(d);
     }
   }
