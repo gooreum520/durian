@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <title>밤톨이 돌보기</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="밤톨이 돌보기" />
+<meta name="theme-color" content="#f7f0e6" />
 <style>
   @font-face {
     font-family: 'Paperlogy';
@@ -854,13 +861,21 @@
     const now = performance.now();
     if (!force && now - lastSaveTs < 450) return;
     lastSaveTs = now;
-    localStorage.setItem("bam_happy", String(Math.round(happy)));
-    localStorage.setItem("bam_hunger", String(Math.round(hunger)));
-    localStorage.setItem("bam_clean", String(Math.round(clean)));
-    localStorage.setItem("bam_feed_count", String(feedCount));
-    localStorage.setItem("bam_chubby", chubbyLevel.toFixed(3));
-    localStorage.setItem("bam_fluff", fluffLevel.toFixed(3));
+    try {
+      localStorage.setItem("bam_happy", String(Math.round(happy)));
+      localStorage.setItem("bam_hunger", String(Math.round(hunger)));
+      localStorage.setItem("bam_clean", String(Math.round(clean)));
+      localStorage.setItem("bam_feed_count", String(feedCount));
+      localStorage.setItem("bam_chubby", chubbyLevel.toFixed(3));
+      localStorage.setItem("bam_fluff", fluffLevel.toFixed(3));
+      localStorage.setItem("bam_saved_at", String(Date.now()));
+    } catch (e) {}
   }
+  window.addEventListener("pagehide", () => saveStats(true));
+  window.addEventListener("beforeunload", () => saveStats(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveStats(true);
+  });
 
   function updateStatusHint() {
     const isFat = chubbyLevel > 0.08;
