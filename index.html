@@ -390,9 +390,56 @@
     color: #9b8270;
     font-weight: 600;
   }
+  /* Cozy Loading Overlay */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #fff9f2;
+    color: #5a4332;
+    transition: opacity 0.3s ease;
+  }
+  .loading-overlay.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .loading-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .loading-bar-wrap {
+    width: 180px;
+    height: 10px;
+    border-radius: 999px;
+    background: #f0e3d5;
+    overflow: hidden;
+  }
+  .loading-bar-fill {
+    width: 8%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e5b887, #cf8f5a);
+    transition: width 0.16s ease;
+  }
+  .loading-pct {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8f7259;
+  }
 </style>
 </head>
 <body>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-title">밤톨이 불러오는 중…</div>
+    <div class="loading-bar-wrap"><div class="loading-bar-fill" id="loadingFill"></div></div>
+    <div class="loading-pct" id="loadingPct">0%</div>
+  </div>
   <div class="shell">
     <div class="title-row">
       <h1 class="game-title">밤톨이 돌보기</h1>
@@ -499,8 +546,31 @@
     { cx: 0.495, cy: 0.491, r: 0.075 },
   ];
 
-  // Offscreen sprite buffers (loaded lazily only when needed, front first for instant start!)
+  const loadingOverlay = document.getElementById("loadingOverlay");
+  const loadingFill = document.getElementById("loadingFill");
+  const loadingPct = document.getElementById("loadingPct");
+
+  // Offscreen sprite buffers — preload ALL images before hiding loading screen!
   const spriteData = {};
+  const ALL_SPRITES = [
+    "front.png", "front_blink.png", "front_tongue.png",
+    "front_l45.png", "front_l45_tongue.png",
+    "side_l.png", "back.png", "top.png", "sleep.png",
+    "chubby_front.png", "chubby_front_blink.png", "chubby_front_tongue.png",
+    "chubby_front_l45.png", "chubby_front_l45_tongue.png",
+    "chubby_side_l.png", "chubby_back.png", "chubby_top.png"
+  ];
+  let loadDone = 0;
+  const loadTotal = ALL_SPRITES.length + Object.keys(ROOMS).length;
+  function bumpLoad() {
+    loadDone++;
+    const pct = Math.min(100, Math.round((loadDone / loadTotal) * 100));
+    if (loadingFill) loadingFill.style.width = pct + "%";
+    if (loadingPct) loadingPct.textContent = pct + "%";
+    if (loadDone >= loadTotal && loadingOverlay) {
+      setTimeout(() => loadingOverlay.classList.add("hide"), 140);
+    }
+  }
   function ensureSprite(src) {
     if (spriteData[src]) return;
     const im = new Image();
@@ -512,24 +582,20 @@
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(im, 0, 0);
       spriteData[src] = { ready: true, img: im, w: c.width, h: c.height, ctx };
+      bumpLoad();
     };
+    im.onerror = () => bumpLoad();
     im.src = src;
   }
-  ensureSprite("front.png");
-  ensureSprite("front_blink.png");
-  setTimeout(() => {
-    [
-      "front_l45.png", "front_l45_blink.png", "front_l45_tongue.png",
-      "front_tongue.png",
-      "side_l.png", "side_l_blink.png", "side_l_tongue.png",
-      "back.png", "top.png", "sleep.png",
-      "chubby_front.png", "chubby_front_blink.png", "chubby_front_tongue.png",
-      "chubby_front_l45.png", "chubby_front_l45_blink.png", "chubby_front_l45_tongue.png",
-      "chubby_side_l.png", "chubby_side_l_blink.png", "chubby_side_l_tongue.png",
-      "chubby_back.png", "chubby_top.png"
-    ].forEach(ensureSprite);
-    Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
-  }, 300);
+  ALL_SPRITES.forEach(ensureSprite);
+  Object.values(ROOMS).forEach(r => {
+    const im = new Image();
+    im.onload = bumpLoad;
+    im.onerror = bumpLoad;
+    im.src = r.src;
+  });
+  // Safety net so screen never gets stuck even on flaky mobile network
+  setTimeout(() => { if (loadingOverlay) loadingOverlay.classList.add("hide"); }, 4500);
 
   // ── Low-Latency Web Audio Engine (0ms click/bubble/bounce on iOS Safari!) ──
   const SFX_URLS = {
@@ -977,20 +1043,32 @@
     const fw = foamCanvas.width, fh = foamCanvas.height;
     const cx = u * fw, cy = v * fh;
 
-    // Ultra-fast lightweight foam dots (skip heavy full-sprite destination-in on every tick!)
+    // Restore clean body-masked foam (fits neatly inside Bamtol's silhouette, skips eyes & nose)
     foamCtx.save();
-    foamCtx.fillStyle = "rgba(255, 255, 255, 0.94)";
-    for (let i = 0; i < 2; i++) {
-      const ox = cx + (Math.random() - 0.5) * 20;
-      const oy = cy + (Math.random() - 0.5) * 18;
-      const rad = 8 + Math.random() * 10;
+    for (let i = 0; i < 3; i++) {
+      const ox = cx + (Math.random() - 0.5) * 24;
+      const oy = cy + (Math.random() - 0.5) * 20;
+      const rad = 8 + Math.random() * 11;
+      foamCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
       foamCtx.beginPath();
       foamCtx.arc(ox, oy, rad, 0, Math.PI * 2);
       foamCtx.fill();
+      foamCtx.strokeStyle = "rgba(225, 236, 244, 0.8)";
+      foamCtx.lineWidth = 1.2;
+      foamCtx.stroke();
     }
+    foamCtx.globalCompositeOperation = "destination-in";
+    if (!isTopView && ANGLES[angleIdx].flip) {
+      foamCtx.translate(fw, 0);
+      foamCtx.scale(-1, 1);
+    }
+    foamCtx.drawImage(buf.img, 0, 0, fw, fh);
+    foamCtx.setTransform(1, 0, 0, 1, 0, 0);
+
     if (!isTopView && angleIdx === 0) {
       foamCtx.globalCompositeOperation = "destination-out";
       FACE_MASKS.forEach(m => {
+        foamCtx.fillStyle = "#000";
         foamCtx.beginPath();
         foamCtx.arc(m.cx * fw, m.cy * fh, m.r * fw, 0, Math.PI * 2);
         foamCtx.fill();
