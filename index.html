@@ -1400,12 +1400,12 @@
       }
     }
 
-    // Expressions: tongue out during ball play (all front/45/side), closed eyes during petting/blink
+    // Expressions: genuine original blink & tongue on front view (normal & chubby) — NO awkward side/45deg fakes!
     if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
     if (playPantTimer > 0) playPantTimer = Math.max(0, playPantTimer - dt);
     const canFace = !isSleeping && !isTopView;
-    const canBlink = canFace && (angleIdx === 0 || angleIdx === 1 || angleIdx === 2 || angleIdx === 4 || angleIdx === 5);
-    if (canBlink && petFaceTimer <= 0 && playPantTimer <= 0) {
+    const isFront = canFace && angleIdx === 0;
+    if (isFront && petFaceTimer <= 0 && playPantTimer <= 0) {
       if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
       else {
         nextBlinkIn -= dt;
@@ -1413,18 +1413,16 @@
       }
     }
     if (canFace) {
-      const wantTongue = playPantTimer > 0 && canBlink;
-      const wantBlink = !wantTongue && ((petFaceTimer > 0 && angleIdx === 0) || blinkTimer > 0);
       let base = ANGLES[angleIdx].src;
       let cbase = "chubby_" + base;
-      if (wantTongue) {
-        if (angleIdx === 0) { base = "front_tongue.png"; cbase = "chubby_front_tongue.png"; }
-        else if (angleIdx === 1 || angleIdx === 5) { base = "front_l45_tongue.png"; cbase = "chubby_front_l45_tongue.png"; }
-        else if (angleIdx === 2 || angleIdx === 4) { base = "side_l_tongue.png"; cbase = "chubby_side_l_tongue.png"; }
-      } else if (wantBlink) {
-        if (angleIdx === 0) { base = "front_blink.png"; cbase = "chubby_front_blink.png"; }
-        else if (angleIdx === 1 || angleIdx === 5) { base = "front_l45_blink.png"; cbase = "chubby_front_l45_blink.png"; }
-        else if (angleIdx === 2 || angleIdx === 4) { base = "side_l_blink.png"; cbase = "chubby_side_l_blink.png"; }
+      if (isFront) {
+        if (playPantTimer > 0) {
+          base = "front_tongue.png";
+          cbase = "chubby_front_tongue.png";
+        } else if (petFaceTimer > 0 || blinkTimer > 0) {
+          base = "front_blink.png";
+          cbase = "chubby_front_blink.png";
+        }
       }
       if (dogImg.getAttribute("src") !== base) dogImg.setAttribute("src", base);
       if (dogChubbyImg.getAttribute("src") !== cbase) dogChubbyImg.setAttribute("src", cbase);
