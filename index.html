@@ -1063,6 +1063,13 @@
       moveToolTo(el, e.clientX, e.clientY);
       if (toolName === "shower") {
         try { SFX.shower.play().catch(() => {}); } catch (err) {}
+      } else if (toolName === "shampoo") {
+        // Unlock bubble audio inside iOS user gesture (pointerdown) so pointermove play() is NEVER blocked!
+        try {
+          SFX.bubble.currentTime = 0;
+          const p = SFX.bubble.play();
+          if (p && p.then) p.then(() => { SFX.bubble.pause(); SFX.bubble.currentTime = 0; }).catch(() => {});
+        } catch (err) {}
       }
     });
 
