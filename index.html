@@ -548,7 +548,7 @@
   SFX.shower.loop = true;
   SFX.snore.loop = true;
   SFX.shower.volume = 0.52;
-  SFX.bubble.volume = 0.62;
+  SFX.bubble.volume = 0.85;
   SFX.pet.volume = 0.65;
   SFX.pant.volume = 0.55;
   SFX.eat.volume = 0.72;
@@ -1199,8 +1199,8 @@
         squash = Math.min(0.1, squash + 0.02);
         clean = Math.min(100, clean + 1.2);
         saveStats(); renderStats();
-        playSFX("bubble", 480);
       }
+      if (sampleDogColor(clientX, clientY)) playContinuous("bubble");
     } else if (activeTool === "towel") {
       const col = sampleDogColor(clientX, clientY);
       if (!col) return;
