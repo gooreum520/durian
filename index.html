@@ -1808,7 +1808,7 @@
       poopState = "idle";
       poopTimer = 0;
     }
-    if (canPoopHere && poopState === "idle" && poops.length < 3 && !activeTool && !callingBack) {
+    if (canPoopHere && poopState === "idle" && poops.length < 3 && !activeTool) {
       nextPoopIn -= dt;
       if (nextPoopIn <= 0) {
         poopState = "circle";
