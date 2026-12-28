@@ -397,6 +397,59 @@
     color: #9b8270;
     font-weight: 600;
   }
+
+  /* ── Trash Can (bottom-right outside edge of card) ── */
+  .trash-can {
+    position: absolute;
+    right: -10px;
+    bottom: -24px;
+    width: 66px;
+    height: auto;
+    z-index: 40;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 6px 10px rgba(109, 83, 66, 0.24));
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .trash-can.is-hot {
+    transform: scale(1.18) rotate(-6deg);
+    filter: drop-shadow(0 8px 14px rgba(109, 83, 66, 0.34));
+  }
+  .trash-can.pop {
+    animation: binPop 0.28s ease;
+  }
+  @keyframes binPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.22, 0.88); }
+    100% { transform: scale(1); }
+  }
+
+  /* ── Poop layer & draggable poop ── */
+  .poop-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .poop-item {
+    position: absolute;
+    width: 48px;
+    height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 3px 4px rgba(92, 62, 42, 0.35));
+    transition: transform 0.12s ease;
+  }
+  .poop-item.dragging {
+    cursor: grabbing;
+    z-index: 9999;
+    filter: drop-shadow(0 10px 14px rgba(92, 62, 42, 0.42));
+  }
   /* Cozy Loading Overlay */
   .loading-overlay {
     position: fixed;
@@ -456,6 +509,7 @@
     <div class="screen-wrap" id="stage">
       <img class="room-bg" id="roomBg" src="living_room.jpg" alt="방 배경" draggable="false" />
       <div class="night-tint" id="nightTint"></div>
+      <div class="poop-layer" id="poopLayer"></div>
 
       <button class="call-btn" id="callBtn" type="button">밤톨이 부르기</button>
 
@@ -527,6 +581,7 @@
     </div>
 
     <p class="hint-line" id="hintLine">빗이나 손가락으로 밤톨이를 문질러 줘</p>
+    <img class="trash-can" id="trashCan" src="trash_can.png" alt="쓰레기통" draggable="false" />
   </div>
 
 <script>
@@ -568,6 +623,7 @@
     "chubby_front_l45.png", "chubby_front_l45_tongue.png",
     "chubby_side_l.png", "chubby_back.png", "chubby_top.png",
     "chubby_eat_open.png", "chubby_eat_closed.png",
+    "poop_pose.png", "poop.png", "trash_can.png",
     "food_bowl.png", "bone_treat.png", "dog_brush.png",
     "ball.png", "shower_head.png", "shampoo.png", "towel.png"
   ];
@@ -620,11 +676,12 @@
     bounce: "bounce.mp3",
     click:  "click.mp3",
     step:   "step.mp3",
+    grunt:  "grunt.mp3",
     snore:  "snore.mp3?v=10",
   };
   const SFX_VOL = {
     shower: 0.52, bubble: 0.88, pet: 0.65, pant: 0.55,
-    eat: 0.72, bark: 0.72, whine: 0.62, bounce: 0.58, click: 0.68, step: 0.42, snore: 0.45,
+    eat: 0.72, bark: 0.72, whine: 0.62, bounce: 0.58, click: 0.68, step: 0.42, grunt: 0.78, snore: 0.45,
   };
   const SFX = {};
   Object.keys(SFX_URLS).forEach(k => {
@@ -642,7 +699,7 @@
     if (!AudioCtx) return;
     if (!audioCtx) {
       audioCtx = new AudioCtx();
-      ["click", "step", "bounce", "bubble", "pet", "pant", "bark", "whine", "eat"].forEach(k => {
+      ["click", "step", "grunt", "bounce", "bubble", "pet", "pant", "bark", "whine", "eat"].forEach(k => {
         fetch(SFX_URLS[k])
           .then(r => r.arrayBuffer())
           .then(ab => audioCtx.decodeAudioData(ab))
@@ -756,6 +813,102 @@
   let eatingAnimTimer = 0;
   let angleHoldTimer = 0;
   let lastStepSin = 0;
+
+  // ── Poop state & persistent poops ──
+  let poops = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem("bam_poops") || "[]");
+    if (Array.isArray(saved)) poops = saved.slice(0, 5);
+  } catch (e) {}
+  let poopState = "idle"; // "idle" | "circle" | "poop"
+  let poopTimer = 0;
+  let poopCircleStep = 0;
+  let nextPoopIn = 18 + Math.random() * 14;
+  let poopIdSeq = Date.now();
+  const poopLayer = document.getElementById("poopLayer");
+  const trashCan = document.getElementById("trashCan");
+
+  function savePoops() {
+    try { localStorage.setItem("bam_poops", JSON.stringify(poops)); } catch (e) {}
+  }
+
+  function renderPoops() {
+    poopLayer.innerHTML = "";
+    poops.forEach(p => {
+      const el = document.createElement("img");
+      el.src = "poop.png";
+      el.className = "poop-item";
+      el.alt = "응가";
+      el.draggable = false;
+      el.dataset.id = String(p.id);
+      el.style.left = p.x + "%";
+      el.style.top = p.y + "%";
+      bindPoopDrag(el, p);
+      poopLayer.appendChild(el);
+    });
+  }
+
+  function isOverTrash(cx, cy) {
+    const r = trashCan.getBoundingClientRect();
+    const pad = 34;
+    return cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad;
+  }
+
+  function bindPoopDrag(el, p) {
+    let dragging = false;
+    el.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      e.preventDefault();
+      unlockWebAudio();
+      dragging = true;
+      el.classList.add("dragging");
+      // Detach to body so it can freely drag OUTSIDE the stage card into the trash can!
+      document.body.appendChild(el);
+      el.style.position = "fixed";
+      el.style.left = e.clientX + "px";
+      el.style.top = e.clientY + "px";
+      el.style.transform = "translate(-50%, -50%) scale(1.18)";
+      el.setPointerCapture?.(e.pointerId);
+    });
+    const onMove = e => {
+      if (!dragging) return;
+      el.style.left = e.clientX + "px";
+      el.style.top = e.clientY + "px";
+      trashCan.classList.toggle("is-hot", isOverTrash(e.clientX, e.clientY));
+    };
+    const onUp = e => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("dragging");
+      trashCan.classList.remove("is-hot");
+      if (isOverTrash(e.clientX, e.clientY)) {
+        // Disposed!
+        poops = poops.filter(item => item.id !== p.id);
+        savePoops();
+        el.remove();
+        playSFX("click", 60);
+        trashCan.classList.remove("pop");
+        void trashCan.offsetWidth;
+        trashCan.classList.add("pop");
+        clean = Math.min(100, clean + 8);
+        happy = Math.min(100, happy + 4);
+        saveStats(true);
+        renderStats();
+        hintLine.textContent = "응가 치워 줘서 고마워!";
+      } else {
+        // Return back to floor spot
+        el.style.position = "absolute";
+        el.style.transform = "translate(-50%, -50%)";
+        el.style.left = p.x + "%";
+        el.style.top = p.y + "%";
+        poopLayer.appendChild(el);
+      }
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+  }
+  renderPoops();
 
   let mode = "pet";
   let lastRoom = "living";
@@ -1213,6 +1366,13 @@
         hintLine.textContent = "조용히 재우는 중…";
       }
       if (next !== "sleep") updateStatusHint();
+      if (next === "wash" || next === "sleep") {
+        // Pause/cancel in-progress poop if moving to bathroom or sleep
+        if (poopState !== "idle") {
+          poopState = "idle";
+          poopTimer = 0;
+        }
+      }
       updateToolVisibility();
     });
   });
@@ -1621,6 +1781,10 @@
             applyAngle();
             eatingAnimTimer = 1.75; // 옴뇸뇸 open/closed chewing animation!
           }
+          // Eating gently speeds up the next poop timing
+          if (poopState === "idle") {
+            nextPoopIn = Math.min(nextPoopIn, 9 + Math.random() * 8);
+          }
           hop = 12;
           playSFX("eat", 300);
         }
@@ -1639,20 +1803,75 @@
       }
     }
 
-    // Expressions: eating chew (open/closed), genuine blink & tongue on front/3Q (normal & chubby)
+    // Autonomous poop sequence (anywhere EXCEPT bathroom & sleep!)
+    const canPoopHere = (currentRoom !== "bathroom" && mode !== "sleep" && !isSleeping);
+    if (!canPoopHere && poopState !== "idle") {
+      poopState = "idle";
+      poopTimer = 0;
+    }
+    if (canPoopHere && poopState === "idle" && poops.length < 3 && !activeTool && !callingBack) {
+      nextPoopIn -= dt;
+      if (nextPoopIn <= 0) {
+        poopState = "circle";
+        poopTimer = 2.3;
+        poopCircleStep = 0;
+        hintLine.textContent = "밤톨이가 안절부절못하며 돌아다니고 있어…";
+      }
+    }
+    let poopShakeX = 0;
+    if (poopState === "circle") {
+      poopTimer -= dt;
+      poopCircleStep -= dt;
+      if (poopCircleStep <= 0) {
+        poopCircleStep = 0.42;
+        targetX = 24 + Math.random() * 52;
+        targetY = 66 + Math.random() * 18;
+      }
+      if (poopTimer <= 0) {
+        poopState = "poop";
+        poopTimer = 1.85;
+        targetX = dogX;
+        targetY = dogY;
+        isWalking = false;
+        isTopView = false;
+        playSFX("grunt", 500); // 끙… straining grunt!
+      }
+    } else if (poopState === "poop") {
+      poopTimer -= dt;
+      poopShakeX = Math.sin(phase * 48) * 3.2; // 부르르 shivering while straining!
+      if (poopTimer <= 0) {
+        poopState = "idle";
+        nextPoopIn = 34 + Math.random() * 24;
+        const px = Math.max(14, Math.min(86, dogX + 11));
+        const py = Math.max(66, Math.min(89, dogY + 3));
+        poops.push({ id: ++poopIdSeq, x: Math.round(px), y: Math.round(py) });
+        savePoops();
+        renderPoops();
+        clean = Math.max(0, clean - 6);
+        saveStats(true);
+        renderStats();
+        hop = 10;
+        hintLine.textContent = "응가를 집어서 오른쪽 아래 쓰레기통에 버려 줘!";
+      }
+    }
+
+    // Expressions: poop pose, eating chew, genuine blink & tongue on front/3Q (normal & chubby)
     if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
     if (playPantTimer > 0) playPantTimer = Math.max(0, playPantTimer - dt);
     if (eatingAnimTimer > 0) eatingAnimTimer = Math.max(0, eatingAnimTimer - dt);
     const canFace = !isSleeping && !isTopView;
     const isFront = canFace && angleIdx === 0;
-    if (isFront && petFaceTimer <= 0 && playPantTimer <= 0 && eatingAnimTimer <= 0) {
+    if (isFront && petFaceTimer <= 0 && playPantTimer <= 0 && eatingAnimTimer <= 0 && poopState !== "poop") {
       if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
       else {
         nextBlinkIn -= dt;
         if (nextBlinkIn <= 0) { blinkTimer = 0.14; nextBlinkIn = 3.0 + Math.random() * 3.4; }
       }
     }
-    if (canFace) {
+    if (poopState === "poop") {
+      if (dogImg.getAttribute("src") !== "poop_pose.png") dogImg.setAttribute("src", "poop_pose.png");
+      dogImg.style.transform = "scaleX(1)";
+    } else if (canFace) {
       let base = ANGLES[angleIdx].src;
       let cbase = "chubby_" + base;
       const is3Q = (angleIdx === 1 || angleIdx === 5);
@@ -1676,12 +1895,12 @@
       if (dogChubbyImg.getAttribute("src") !== cbase) dogChubbyImg.setAttribute("src", cbase);
     }
 
-    // Keep slim base layer 100% opaque ALWAYS; ONLY crossfade outer chubby/fluffy coat!
-    const targetChubby = Math.max(chubbyLevel, fluffLevel);
+    // Keep slim base layer 100% opaque ALWAYS; ONLY crossfade outer chubby/fluffy coat (hide during poop pose!)
+    const targetChubby = poopState === "poop" ? 0 : Math.max(chubbyLevel, fluffLevel);
     chubbyVis += (targetChubby - chubbyVis) * Math.min(1, dt * 4.5);
     if (Math.abs(targetChubby - chubbyVis) < 0.004) chubbyVis = targetChubby;
     dogImg.style.opacity = "1";
-    dogChubbyImg.style.opacity = chubbyVis.toFixed(3);
+    dogChubbyImg.style.opacity = poopState === "poop" ? "0" : chubbyVis.toFixed(3);
 
     // Spring motion
     squash *= Math.pow(0.02, dt);
@@ -1699,8 +1918,9 @@
 
     dogWrap.style.left = dogX + "%";
     dogWrap.style.top = dogY + "%";
-    dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${1 - squash + breathe})`;
-    const flipX = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
+    const poopSquishY = poopState === "poop" ? 0.94 : 1;
+    dogSpriteBox.style.transform = `translate(${poopShakeX}px, ${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${(1 - squash + breathe) * poopSquishY})`;
+    const flipX = (poopState !== "poop" && !isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
     dogImg.style.transform = flipX;
     dogChubbyImg.style.transform = flipX;
 
