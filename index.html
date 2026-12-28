@@ -1268,7 +1268,7 @@
       }
     }
     if (!isSleeping && !isTopView && angleIdx === 0) {
-      const wantSrc = tongueTimer > 0 ? "front_tongue.png" : (blinkTimer > 0 ? "front_blink.png" : "front.png");
+      const wantSrc = (tongueTimer > 0 || blinkTimer > 0) ? "front_blink.png" : "front.png";
       if (dogImg.getAttribute("src") !== wantSrc) dogImg.setAttribute("src", wantSrc);
     }
 
