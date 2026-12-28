@@ -556,9 +556,11 @@
     "front.png", "front_blink.png", "front_tongue.png",
     "front_l45.png", "front_l45_tongue.png",
     "side_l.png", "back.png", "top.png", "sleep.png",
+    "eat_open.png", "eat_closed.png",
     "chubby_front.png", "chubby_front_blink.png", "chubby_front_tongue.png",
     "chubby_front_l45.png", "chubby_front_l45_tongue.png",
     "chubby_side_l.png", "chubby_back.png", "chubby_top.png",
+    "chubby_eat_open.png", "chubby_eat_closed.png",
     "food_bowl.png", "bone_treat.png", "dog_brush.png",
     "ball.png", "shower_head.png", "shampoo.png", "towel.png"
   ];
@@ -744,6 +746,7 @@
   let fluffLevel = Number(localStorage.getItem("bam_fluff") || 0) || 0;   // 0..1 from towel drying
   let chubbyVis = Math.max(chubbyLevel, fluffLevel); // smooth crossfade opacity
   let playPantTimer = 0;
+  let eatingAnimTimer = 0;
   let angleHoldTimer = 0;
   let lastStepSin = 0;
 
@@ -1598,7 +1601,11 @@
           hunger = Math.min(100, hunger + (isBowl ? 26 : 16));
           happy = Math.min(100, happy + (isBowl ? 6 : 12));
           saveStats(); renderStats();
-          if (!wasBack) { angleIdx = 0; applyAngle(); }
+          if (!wasBack) {
+            angleIdx = 0;
+            applyAngle();
+            eatingAnimTimer = 1.75; // 옴뇸뇸 open/closed chewing animation!
+          }
           hop = 12;
           playSFX("eat", 300);
         }
@@ -1617,12 +1624,13 @@
       }
     }
 
-    // Expressions: genuine original blink & tongue on front view (normal & chubby) — NO awkward side/45deg fakes!
+    // Expressions: eating chew (open/closed), genuine blink & tongue on front/3Q (normal & chubby)
     if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
     if (playPantTimer > 0) playPantTimer = Math.max(0, playPantTimer - dt);
+    if (eatingAnimTimer > 0) eatingAnimTimer = Math.max(0, eatingAnimTimer - dt);
     const canFace = !isSleeping && !isTopView;
     const isFront = canFace && angleIdx === 0;
-    if (isFront && petFaceTimer <= 0 && playPantTimer <= 0) {
+    if (isFront && petFaceTimer <= 0 && playPantTimer <= 0 && eatingAnimTimer <= 0) {
       if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
       else {
         nextBlinkIn -= dt;
@@ -1633,7 +1641,11 @@
       let base = ANGLES[angleIdx].src;
       let cbase = "chubby_" + base;
       const is3Q = (angleIdx === 1 || angleIdx === 5);
-      if (playPantTimer > 0) {
+      if (isFront && eatingAnimTimer > 0) {
+        const openNow = Math.floor(eatingAnimTimer * 6.5) % 2 === 0;
+        base = openNow ? "eat_open.png" : "eat_closed.png";
+        cbase = openNow ? "chubby_eat_open.png" : "chubby_eat_closed.png";
+      } else if (playPantTimer > 0) {
         if (isFront) {
           base = "front_tongue.png";
           cbase = "chubby_front_tongue.png";
