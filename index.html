@@ -531,46 +531,94 @@
     Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
   }, 300);
 
-  // ── Real Sound Effects ──
-  const SFX = {
-    bark:   new Audio("bark.mp3"),
-    whine:  new Audio("whine.mp3"),
-    pet:    new Audio("pet.mp3"),
-    eat:    new Audio("eat.mp3"),
-    shower: new Audio("shower.mp3"),
-    bubble: new Audio("bubble.mp3"),
-    pant:   new Audio("pant.mp3?v=4"),
-    bounce: new Audio("bounce.mp3"),
-    click:  new Audio("click.mp3"),
-    snore:  new Audio("snore.mp3?v=10"),
+  // ── Low-Latency Web Audio Engine (0ms click/bubble/bounce on iOS Safari!) ──
+  const SFX_URLS = {
+    bark:   "bark.mp3",
+    whine:  "whine.mp3",
+    pet:    "pet.mp3",
+    eat:    "eat.mp3",
+    shower: "shower.mp3",
+    bubble: "bubble.mp3",
+    pant:   "pant.mp3?v=4",
+    bounce: "bounce.mp3",
+    click:  "click.mp3",
+    snore:  "snore.mp3?v=10",
   };
-  SFX.shower.loop = true;
-  SFX.snore.loop = true;
-  SFX.shower.volume = 0.52;
-  SFX.bubble.volume = 0.85;
-  SFX.pet.volume = 0.65;
-  SFX.pant.volume = 0.55;
-  SFX.eat.volume = 0.72;
-  SFX.bark.volume = 0.72;
-  SFX.whine.volume = 0.62;
-  SFX.bounce.volume = 0.58;
-  SFX.click.volume = 0.52;
-  SFX.snore.volume = 0.45;
+  const SFX_VOL = {
+    shower: 0.52, bubble: 0.88, pet: 0.65, pant: 0.55,
+    eat: 0.72, bark: 0.72, whine: 0.62, bounce: 0.58, click: 0.68, snore: 0.45,
+  };
+  const SFX = {};
+  Object.keys(SFX_URLS).forEach(k => {
+    const a = new Audio(SFX_URLS[k]);
+    a.volume = SFX_VOL[k] ?? 0.65;
+    if (k === "shower" || k === "snore") a.loop = true;
+    SFX[k] = a;
+  });
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  const waBuffers = {};
+  const waActive = {};
+  function unlockWebAudio() {
+    if (!AudioCtx) return;
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+      ["click", "bounce", "bubble", "pet", "pant", "bark", "whine", "eat"].forEach(k => {
+        fetch(SFX_URLS[k])
+          .then(r => r.arrayBuffer())
+          .then(ab => audioCtx.decodeAudioData(ab))
+          .then(buf => { waBuffers[k] = buf; })
+          .catch(() => {});
+      });
+    }
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume().catch(() => {}); } catch (e) {}
+    }
+  }
+  window.addEventListener("pointerdown", unlockWebAudio, { passive: true, once: false });
 
   function playSFX(key, minGapMs = 0) {
-    const a = SFX[key];
-    if (!a) return;
     const now = performance.now();
-    if (minGapMs && a._lastPlay && now - a._lastPlay < minGapMs) return;
-    a._lastPlay = now;
+    const meta = SFX[key];
+    if (!meta) return;
+    if (minGapMs && meta._lastPlay && now - meta._lastPlay < minGapMs) return;
+    meta._lastPlay = now;
+    if (audioCtx && audioCtx.state === "running" && waBuffers[key]) {
+      try {
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        src.buffer = waBuffers[key];
+        gain.gain.value = SFX_VOL[key] ?? 0.65;
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
     try {
-      a.currentTime = 0;
-      a.play().catch(() => {});
+      meta.currentTime = 0;
+      meta.play().catch(() => {});
     } catch (e) {}
   }
 
-  // Smooth continuous playback: NEVER restart from 0 while still playing!
+  // Smooth continuous playback without restarting while active (Web Audio first = 0ms lag!)
   function playContinuous(key) {
+    if (audioCtx && audioCtx.state === "running" && waBuffers[key]) {
+      if (waActive[key]) return;
+      try {
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        src.buffer = waBuffers[key];
+        gain.gain.value = SFX_VOL[key] ?? 0.65;
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        waActive[key] = src;
+        src.onended = () => { if (waActive[key] === src) waActive[key] = null; };
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
     const a = SFX[key];
     if (!a) return;
     if (!a.paused && !a.ended) return;
@@ -580,8 +628,18 @@
     } catch (e) {}
   }
 
-  function stopAllSFX() {
-    Object.values(SFX).forEach(a => {
+  function stopAllSFX(keepClick = false) {
+    Object.keys(waActive).forEach(k => {
+      if (keepClick && k === "click") return;
+      const src = waActive[k];
+      if (src) {
+        try { src.stop(); } catch (e) {}
+        waActive[k] = null;
+      }
+    });
+    Object.keys(SFX).forEach(k => {
+      if (keepClick && k === "click") return;
+      const a = SFX[k];
       try {
         if (!a.paused) { a.pause(); a.currentTime = 0; }
       } catch (e) {}
@@ -789,7 +847,7 @@
     dogChubbyImg.style.display = isSleeping ? "none" : "block";
     sleepCanvas.style.display = isSleeping ? "block" : "none";
     if (changed) {
-      stopAllSFX();
+      stopAllSFX(true); // NEVER kill the button click SFX!
       petFaceTimer = 0;
       ballPhys.active = false;
       resetTool("ball");
@@ -919,28 +977,20 @@
     const fw = foamCanvas.width, fh = foamCanvas.height;
     const cx = u * fw, cy = v * fh;
 
+    // Ultra-fast lightweight foam dots (skip heavy full-sprite destination-in on every tick!)
     foamCtx.save();
     foamCtx.fillStyle = "rgba(255, 255, 255, 0.94)";
-    for (let i = 0; i < 3; i++) {
-      const ox = cx + (Math.random() - 0.5) * 24;
-      const oy = cy + (Math.random() - 0.5) * 20;
-      const rad = 9 + Math.random() * 11;
+    for (let i = 0; i < 2; i++) {
+      const ox = cx + (Math.random() - 0.5) * 20;
+      const oy = cy + (Math.random() - 0.5) * 18;
+      const rad = 8 + Math.random() * 10;
       foamCtx.beginPath();
       foamCtx.arc(ox, oy, rad, 0, Math.PI * 2);
       foamCtx.fill();
     }
-    foamCtx.globalCompositeOperation = "destination-in";
-    if (!isTopView && ANGLES[angleIdx].flip) {
-      foamCtx.translate(fw, 0);
-      foamCtx.scale(-1, 1);
-    }
-    foamCtx.drawImage(buf.img, 0, 0, fw, fh);
-    foamCtx.setTransform(1, 0, 0, 1, 0, 0);
-
     if (!isTopView && angleIdx === 0) {
       foamCtx.globalCompositeOperation = "destination-out";
       FACE_MASKS.forEach(m => {
-        foamCtx.fillStyle = "#000";
         foamCtx.beginPath();
         foamCtx.arc(m.cx * fw, m.cy * fh, m.r * fw, 0, Math.PI * 2);
         foamCtx.fill();
@@ -1223,12 +1273,12 @@
       playContinuous("pant");
     } else if (activeTool === "shampoo") {
       if (foamCooldown <= 0 && paintFoamAt(clientX, clientY)) {
-        foamCooldown = 0.085;
+        foamCooldown = 0.095;
         squash = Math.min(0.1, squash + 0.02);
-        clean = Math.min(100, clean + 1.5);
+        clean = Math.min(100, clean + 1.6);
         saveStats(); renderStats();
+        playContinuous("bubble");
       }
-      if (SFX.bubble.paused && sampleDogColor(clientX, clientY)) playContinuous("bubble");
     } else if (activeTool === "towel") {
       const col = sampleDogColor(clientX, clientY);
       if (!col) return;
