@@ -13,12 +13,6 @@
   }
   @font-face {
     font-family: 'Paperlogy';
-    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
-    font-weight: 600;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Paperlogy';
     src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
     font-weight: 700;
     font-display: swap;
@@ -90,7 +84,6 @@
     color: #7c614f;
   }
 
-  /* Square room screen matching Jiok2's cozy frame */
   .screen-wrap {
     position: relative;
     width: 100%;
@@ -114,7 +107,7 @@
     transition: filter 0.45s ease;
   }
   .room-bg.sleeping {
-    filter: brightness(0.68) saturate(0.86) contrast(1.04);
+    filter: brightness(0.66) saturate(0.86) contrast(1.04);
   }
 
   .night-tint {
@@ -123,12 +116,11 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.45s ease;
-    background: radial-gradient(circle at 38% 34%, rgba(255, 228, 174, 0.22) 0%, rgba(26, 30, 56, 0.34) 76%);
+    background: radial-gradient(circle at 38% 34%, rgba(255, 228, 174, 0.18) 0%, rgba(22, 24, 48, 0.36) 78%);
     z-index: 4;
   }
   .night-tint.show { opacity: 1; }
 
-  /* Subtle top angle switcher */
   .angle-bar {
     position: absolute;
     z-index: 18;
@@ -158,7 +150,6 @@
     color: #fff;
   }
 
-  /* Thought bubble (rare inner monologue only) */
   .thought-wrap {
     position: absolute;
     z-index: 20;
@@ -183,8 +174,7 @@
     white-space: nowrap;
   }
   .thought-dot {
-    width: 7px;
-    height: 7px;
+    width: 7px; height: 7px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.94);
     border: 1.5px solid #d5c1af;
@@ -192,7 +182,6 @@
   }
   .thought-dot.sm { width: 4px; height: 4px; margin-top: 2px; }
 
-  /* Dog container (strict square matching 560x560 sprites) */
   .dog-wrap {
     position: absolute;
     z-index: 10;
@@ -234,7 +223,18 @@
     will-change: transform, filter;
   }
 
-  /* Opaque white shampoo foam locked to dog body (eyes/nose masked out) */
+  /* Curled sleeping pose darkened to match night bedroom lighting */
+  .sleep-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+    z-index: 10;
+    filter: brightness(0.68) saturate(0.86) drop-shadow(0 4px 8px rgba(18, 14, 28, 0.42));
+  }
+
   .foam-canvas {
     position: absolute;
     inset: 0;
@@ -244,7 +244,6 @@
     z-index: 12;
   }
 
-  /* Dirt spots when low cleanliness */
   .dirt-layer {
     position: absolute;
     inset: 0;
@@ -260,7 +259,7 @@
     filter: blur(0.6px);
   }
 
-  /* Room props / draggable tools (smaller than Bamtol) */
+  /* Draggable room tools (smaller than Bamtol) */
   .tool {
     position: absolute;
     z-index: 16;
@@ -300,7 +299,6 @@
     object-fit: contain;
   }
 
-  /* FX canvas: fur strands, water stream, white touch ripples & trail */
   .fx-canvas {
     position: absolute;
     inset: 0;
@@ -310,7 +308,6 @@
     z-index: 24;
   }
 
-  /* Zzz / small floating marks */
   .particle {
     position: absolute;
     z-index: 21;
@@ -327,7 +324,6 @@
     100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 48px)) scale(1.15); }
   }
 
-  /* Stats strip */
   .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -363,7 +359,6 @@
   .stat-fill.hunger { background: #e8bd78; }
   .stat-fill.clean { background: #97c4d6; }
 
-  /* 5 action buttons */
   .actions {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -411,7 +406,7 @@
     </div>
 
     <div class="screen-wrap" id="stage">
-      <img class="room-bg" id="roomBg" src="living_room.png" alt="방 배경" draggable="false" />
+      <img class="room-bg" id="roomBg" src="living_room.jpg" alt="방 배경" draggable="false" />
       <div class="night-tint" id="nightTint"></div>
 
       <div class="angle-bar">
@@ -426,28 +421,38 @@
         <div class="thought-dot sm"></div>
       </div>
 
-      <!-- Bamtol -->
       <div class="dog-wrap" id="dogWrap">
         <div class="dog-shadow" id="dogShadow"></div>
         <div class="dog-sprite-box" id="dogSpriteBox">
           <img class="dog-img" id="dogImg" src="front.png" alt="밤톨이" draggable="false" />
-          <canvas class="foam-canvas" id="sleepCanvas" width="280" height="280" style="display:none;z-index:10;"></canvas>
+          <canvas class="sleep-canvas" id="sleepCanvas" width="280" height="280"></canvas>
           <div class="dirt-layer" id="dirtLayer"></div>
           <canvas class="foam-canvas" id="foamCanvas" width="280" height="280"></canvas>
         </div>
       </div>
 
-      <!-- Living room brush -->
-      <div class="tool visible" id="brushTool" style="width:60px;height:60px;left:84%;top:83%;">
+      <!-- Petting brush (living room - pet mode) -->
+      <div class="tool visible" id="brushTool" style="width:58px;height:58px;left:84%;top:84%;">
         <img src="dog_brush.png" alt="빗" draggable="false" />
       </div>
 
-      <!-- Bathroom shower & shampoo -->
-      <div class="tool" id="showerTool" style="width:74px;height:70px;left:16%;top:36%;">
+      <!-- Play mode items (living room - play mode) -->
+      <div class="tool" id="ballTool" style="width:50px;height:48px;left:18%;top:84%;">
+        <img src="ball.png" alt="공" draggable="false" />
+      </div>
+      <div class="tool" id="boneTool" style="width:58px;height:52px;left:82%;top:84%;">
+        <img src="bone_treat.png" alt="뼈다귀 간식" draggable="false" />
+      </div>
+
+      <!-- Bathroom tools -->
+      <div class="tool" id="showerTool" style="width:72px;height:68px;left:15%;top:35%;">
         <img src="shower_head.png" alt="샤워기" draggable="false" />
       </div>
-      <div class="tool" id="shampooTool" style="width:62px;height:66px;left:85%;top:82%;">
+      <div class="tool" id="shampooTool" style="width:58px;height:62px;left:50%;top:86%;">
         <img src="shampoo.png" alt="샴푸" draggable="false" />
+      </div>
+      <div class="tool" id="towelTool" style="width:66px;height:56px;left:84%;top:85%;">
+        <img src="towel.png" alt="수건" draggable="false" />
       </div>
 
       <canvas class="fx-canvas" id="fxCanvas"></canvas>
@@ -471,7 +476,7 @@
     <div class="actions">
       <button type="button" class="active" data-mode="pet">쓰다듬기</button>
       <button type="button" data-mode="feed">밥</button>
-      <button type="button" data-mode="snack">간식</button>
+      <button type="button" data-mode="play">놀기</button>
       <button type="button" data-mode="wash">목욕</button>
       <button type="button" data-mode="sleep">재우기</button>
     </div>
@@ -482,47 +487,51 @@
 <script>
 (() => {
   const ROOMS = {
-    living:   { src: "living_room.png", label: "거실" },
-    kitchen:  { src: "kitchen.png",     label: "부엌" },
-    bathroom: { src: "bathroom.png",    label: "욕실" },
-    bedroom:  { src: "bedroom.png",     label: "침실" },
+    living:   { src: "living_room.jpg", label: "거실" },
+    kitchen:  { src: "kitchen.jpg",     label: "부엌" },
+    bathroom: { src: "bathroom.jpg",    label: "욕실" },
+    bedroom:  { src: "bedroom.jpg",     label: "침실" },
   };
 
   const ANGLES = [
-    { src: "front.png",     flip: false, label: "정면" },
-    { src: "front_l45.png", flip: false, label: "왼쪽 45°" },
-    { src: "side_l.png",    flip: false, label: "왼쪽 옆" },
-    { src: "back.png",      flip: false, label: "뒷모습" },
-    { src: "side_l.png",    flip: true,  label: "오른쪽 옆" },
-    { src: "front_l45.png", flip: true,  label: "오른쪽 45°" },
+    { src: "front.png",     flip: false },
+    { src: "front_l45.png", flip: false },
+    { src: "side_l.png",    flip: false },
+    { src: "back.png",      flip: false },
+    { src: "side_l.png",    flip: true  },
+    { src: "front_l45.png", flip: true  },
   ];
 
-  // Measured eye/nose exclusion circles (normalized on 560x560 front.png)
   const FACE_MASKS = [
-    { cx: 0.388, cy: 0.378, r: 0.068 }, // left eye
-    { cx: 0.606, cy: 0.375, r: 0.068 }, // right eye
-    { cx: 0.495, cy: 0.491, r: 0.075 }, // nose
+    { cx: 0.388, cy: 0.378, r: 0.068 },
+    { cx: 0.606, cy: 0.375, r: 0.068 },
+    { cx: 0.495, cy: 0.491, r: 0.075 },
   ];
 
-  // Offscreen sprite pixel buffers for fur sampling & foam alpha clipping
+  // Offscreen sprite buffers (loaded lazily only when needed, front first for instant start!)
   const spriteData = {};
-  ["front.png", "front_tongue.png", "front_blink.png", "front_l45.png", "side_l.png", "back.png", "top.png", "sleep.png"].forEach(src => {
+  function ensureSprite(src) {
+    if (spriteData[src]) return;
     const im = new Image();
+    spriteData[src] = { ready: false, img: im, w: 0, h: 0, ctx: null };
     im.onload = () => {
       const c = document.createElement("canvas");
       c.width = im.naturalWidth;
       c.height = im.naturalHeight;
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(im, 0, 0);
-      spriteData[src] = { w: c.width, h: c.height, img: im, ctx };
+      spriteData[src] = { ready: true, img: im, w: c.width, h: c.height, ctx };
     };
     im.src = src;
-  });
+  }
+  ensureSprite("front.png");
+  ensureSprite("front_blink.png");
+  setTimeout(() => {
+    ["front_l45.png", "side_l.png", "back.png", "top.png", "sleep.png"].forEach(ensureSprite);
+    Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
+  }, 400);
 
-  // Preload room images
-  Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
-
-  // ── Real Recorded Sound Effects ──
+  // ── Real Sound Effects (NO fake mass-unlock that plays everything at once!) ──
   const SFX = {
     bark:   new Audio("bark.mp3"),
     whine:  new Audio("whine.mp3"),
@@ -533,29 +542,14 @@
     pant:   new Audio("pant.mp3?v=4"),
   };
   SFX.shower.loop = true;
-  SFX.shower.volume = 0.55;
-  SFX.bubble.volume = 0.65;
+  SFX.shower.volume = 0.52;
+  SFX.bubble.volume = 0.62;
   SFX.pet.volume = 0.65;
-  SFX.pant.volume = 0.58;
+  SFX.pant.volume = 0.55;
   SFX.eat.volume = 0.72;
   SFX.bark.volume = 0.72;
   SFX.whine.volume = 0.62;
-  let audioUnlocked = false;
-  function unlockAudio() {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
-    Object.values(SFX).forEach(a => {
-      const prevVol = a.volume;
-      a.volume = 0;
-      const p = a.play();
-      if (p && p.then) {
-        p.then(() => { a.pause(); a.currentTime = 0; a.volume = prevVol; })
-         .catch(() => { a.volume = prevVol; });
-      } else {
-        a.pause(); a.currentTime = 0; a.volume = prevVol;
-      }
-    });
-  }
+
   function playSFX(key, minGapMs = 0) {
     const a = SFX[key];
     if (!a) return;
@@ -568,7 +562,24 @@
     } catch (e) {}
   }
 
-  // ── State (localStorage) ──
+  // Smooth continuous playback: NEVER restart from 0 while still playing!
+  function playContinuous(key) {
+    const a = SFX[key];
+    if (!a) return;
+    if (!a.paused && !a.ended) return;
+    try {
+      if (a.ended || a.currentTime >= (a.duration || 1) - 0.08) a.currentTime = 0;
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopAllSFX() {
+    Object.values(SFX).forEach(a => {
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+    });
+  }
+
+  // ── State ──
   const lsNum = (k, def) => {
     const v = localStorage.getItem(k);
     const n = Number(v);
@@ -584,38 +595,36 @@
   let isTopView = false;
   let isSleeping = false;
 
-  let dogX = 50;
-  let dogY = 77;
-  let targetX = 50;
-  let targetY = 77;
-  let wanderTimer = 4.0;
+  let dogX = 50, dogY = 76;
+  let targetX = 50, targetY = 76;
+  let wanderTimer = 4.2;
   let isWalking = false;
 
-  // Bath states
-  let wetness = 0; // 0 = dry, 1 = soaked (darker wet fur)
+  let wetness = 0;
   let foamAmount = 0;
 
-  // Motion & timers
   let squash = 0, tilt = 0, hop = 0, phase = 0;
   let zzzTimer = 0;
-  let tongueTimer = 0;
+  let petFaceTimer = 0;
   let blinkTimer = 0;
   let nextBlinkIn = 2.8 + Math.random() * 3.0;
-  let barkTimer = 14 + Math.random() * 14;
-  let whineTimer = 10 + Math.random() * 8;
+  let barkTimer = 18 + Math.random() * 18;
+  let whineTimer = 12 + Math.random() * 10;
   let thoughtTimer = 0;
-  let nextThoughtIn = 22 + Math.random() * 24;
+  let nextThoughtIn = 24 + Math.random() * 24;
 
-  // Dragging tools / touch
-  let activeTool = null; // "brush" | "shower" | "shampoo" | null
+  // Tool & interaction state
+  let activeTool = null;
   let pointerDown = false;
   let lastPX = 0, lastPY = 0;
+  let lastMoveTs = 0;
+  let velX = 0, velY = 0; // px/sec for throwing ball!
   let furCooldown = 0;
   let foamCooldown = 0;
-  let waterCooldown = 0;
-  let foodEl = null;
-  let foodTarget = null;
-  let foodKind = null; // "feed" | "snack"
+  let foodEl = null, foodTarget = null;
+
+  // Bouncing Ball Physics (in % of stage width/height)
+  const ballPhys = { active: false, x: 18, y: 84, vx: 0, vy: 0, rot: 0 };
 
   // FX arrays
   const furStrands = [];
@@ -633,13 +642,13 @@
   const thoughtText = document.getElementById("thoughtText");
   const dogWrap = document.getElementById("dogWrap");
   const dogImg = document.getElementById("dogImg");
+  const sleepCanvas = document.getElementById("sleepCanvas");
+  const sleepCtx = sleepCanvas.getContext("2d");
   const dogSpriteBox = document.getElementById("dogSpriteBox");
   const dogShadow = document.getElementById("dogShadow");
   const dirtLayer = document.getElementById("dirtLayer");
   const foamCanvas = document.getElementById("foamCanvas");
   const foamCtx = foamCanvas.getContext("2d");
-  const sleepCanvas = document.getElementById("sleepCanvas");
-  const sleepCtx = sleepCanvas.getContext("2d");
   const fxCanvas = document.getElementById("fxCanvas");
   const fxCtx = fxCanvas.getContext("2d");
   const happyBar = document.getElementById("happyBar");
@@ -651,13 +660,19 @@
   const topViewBtn = document.getElementById("topViewBtn");
 
   const brushTool = document.getElementById("brushTool");
+  const ballTool = document.getElementById("ballTool");
+  const boneTool = document.getElementById("boneTool");
   const showerTool = document.getElementById("showerTool");
   const shampooTool = document.getElementById("shampooTool");
+  const towelTool = document.getElementById("towelTool");
 
   const TOOL_HOME = {
-    brush:   { el: brushTool,   left: "84%", top: "83%" },
-    shower:  { el: showerTool,  left: "16%", top: "36%" },
-    shampoo: { el: shampooTool, left: "85%", top: "82%" },
+    brush:   { el: brushTool,   left: 84, top: 84 },
+    ball:    { el: ballTool,    left: 18, top: 84 },
+    bone:    { el: boneTool,    left: 82, top: 84 },
+    shower:  { el: showerTool,  left: 15, top: 35 },
+    shampoo: { el: shampooTool, left: 50, top: 86 },
+    towel:   { el: towelTool,   left: 84, top: 85 },
   };
 
   function resizeFX() {
@@ -697,10 +712,20 @@
     }
   }
 
-  function stopAllSFX() {
-    Object.values(SFX).forEach(a => {
-      try { a.pause(); a.currentTime = 0; } catch (e) {}
-    });
+  function updateToolVisibility() {
+    brushTool.classList.toggle("visible", lastRoom === "living" && mode === "pet");
+    ballTool.classList.toggle("visible", lastRoom === "living" && mode === "play");
+    boneTool.classList.toggle("visible", lastRoom === "living" && mode === "play");
+    showerTool.classList.toggle("visible", lastRoom === "bathroom");
+    shampooTool.classList.toggle("visible", lastRoom === "bathroom");
+    towelTool.classList.toggle("visible", lastRoom === "bathroom");
+  }
+
+  function resetTool(name) {
+    const h = TOOL_HOME[name];
+    h.el.style.left = h.left + "%";
+    h.el.style.top = h.top + "%";
+    h.el.style.transform = "";
   }
 
   function setRoom(roomKey) {
@@ -715,32 +740,31 @@
     sleepCanvas.style.display = isSleeping ? "block" : "none";
     if (changed) {
       stopAllSFX();
-      tongueTimer = 0;
+      petFaceTimer = 0;
+      ballPhys.active = false;
+      resetTool("ball");
+      resetTool("bone");
     }
     if (isSleeping) {
+      ensureSprite("sleep.png");
       clearFoam();
       stopAllSFX();
     }
-
-    // Show room-appropriate tools
-    brushTool.classList.toggle("visible", roomKey === "living");
-    showerTool.classList.toggle("visible", roomKey === "bathroom");
-    shampooTool.classList.toggle("visible", roomKey === "bathroom");
+    updateToolVisibility();
   }
 
   function applyAngle() {
     if (isTopView) {
+      ensureSprite("top.png");
       if (dogImg.getAttribute("src") !== "top.png") dogImg.setAttribute("src", "top.png");
       topViewBtn.classList.add("active");
     } else {
       const a = ANGLES[angleIdx];
+      ensureSprite(a.src);
       if (dogImg.getAttribute("src") !== a.src) dogImg.setAttribute("src", a.src);
       topViewBtn.classList.remove("active");
     }
-    // Keep foam clear when changing angle so misplaced foam doesn't float off-face
-    if (foamAmount > 0 && angleIdx !== 0) {
-      clearFoam();
-    }
+    if (foamAmount > 0 && angleIdx !== 0) clearFoam();
   }
 
   function clearFoam() {
@@ -771,13 +795,12 @@
     setTimeout(() => el.remove(), 1220);
   }
 
-  // ── Sample exact dog pixel RGB for matching fur strands ──
   function sampleDogColor(clientX, clientY) {
     const r = dogImg.getBoundingClientRect();
     if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
     const src = isTopView ? "top.png" : ANGLES[angleIdx].src;
     const buf = spriteData[src];
-    if (!buf) return { r: 196, g: 158, b: 120 };
+    if (!buf || !buf.ready) return { r: 196, g: 158, b: 120 };
     let u = (clientX - r.left) / r.width;
     let v = (clientY - r.top) / r.height;
     if (!isTopView && ANGLES[angleIdx].flip) u = 1 - u;
@@ -822,7 +845,6 @@
     }
   }
 
-  // Paint opaque white shampoo foam on dog body, NEVER covering eyes or nose
   function paintFoamAt(clientX, clientY) {
     const r = dogImg.getBoundingClientRect();
     if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
@@ -830,8 +852,7 @@
     const v = (clientY - r.top) / r.height;
     const src = isTopView ? "top.png" : ANGLES[angleIdx].src;
     const buf = spriteData[src];
-    if (!buf) return false;
-
+    if (!buf || !buf.ready) return false;
     const sampleU = (!isTopView && ANGLES[angleIdx].flip) ? 1 - u : u;
     const alpha = buf.ctx.getImageData(
       Math.max(0, Math.min(buf.w - 1, Math.floor(sampleU * buf.w))),
@@ -843,7 +864,6 @@
     const fw = foamCanvas.width, fh = foamCanvas.height;
     const cx = u * fw, cy = v * fh;
 
-    // Draw opaque fluffy white soap clusters
     foamCtx.save();
     for (let i = 0; i < 4; i++) {
       const ox = cx + (Math.random() - 0.5) * 24;
@@ -857,8 +877,6 @@
       foamCtx.lineWidth = 1.2;
       foamCtx.stroke();
     }
-
-    // Clip strictly to the dog silhouette
     foamCtx.globalCompositeOperation = "destination-in";
     if (!isTopView && ANGLES[angleIdx].flip) {
       foamCtx.translate(fw, 0);
@@ -867,7 +885,6 @@
     foamCtx.drawImage(buf.img, 0, 0, fw, fh);
     foamCtx.setTransform(1, 0, 0, 1, 0, 0);
 
-    // Strictly punch out eyes & nose on front view
     if (!isTopView && angleIdx === 0) {
       foamCtx.globalCompositeOperation = "destination-out";
       FACE_MASKS.forEach(m => {
@@ -878,7 +895,6 @@
       });
     }
     foamCtx.restore();
-
     foamAmount = Math.min(1, foamAmount + 0.045);
     return true;
   }
@@ -902,121 +918,155 @@
     if (touchTrail.length > 22) touchTrail.shift();
   }
 
-  // ── Angle buttons ──
+  // ── Angle Buttons ──
   document.getElementById("rotLeftBtn").addEventListener("click", () => {
-    unlockAudio();
-    isTopView = false;
-    angleIdx = (angleIdx + 1) % ANGLES.length;
-    applyAngle();
-    squash = 0.07;
+    isTopView = false; angleIdx = (angleIdx + 1) % ANGLES.length; applyAngle(); squash = 0.07;
   });
   document.getElementById("rotRightBtn").addEventListener("click", () => {
-    unlockAudio();
-    isTopView = false;
-    angleIdx = (angleIdx + ANGLES.length - 1) % ANGLES.length;
-    applyAngle();
-    squash = 0.07;
+    isTopView = false; angleIdx = (angleIdx + ANGLES.length - 1) % ANGLES.length; applyAngle(); squash = 0.07;
   });
   topViewBtn.addEventListener("click", () => {
-    unlockAudio();
-    isTopView = !isTopView;
-    applyAngle();
-    squash = 0.08;
-    hop = 6;
+    isTopView = !isTopView; applyAngle(); squash = 0.08; hop = 6;
   });
 
-  // ── Food / Treat placement ──
+  // ── Food Bowl (kitchen - feed mode) ──
   function clearFood() {
-    if (foodEl) { foodEl.remove(); foodEl = null; foodTarget = null; foodKind = null; }
+    if (foodEl) { foodEl.remove(); foodEl = null; foodTarget = null; }
   }
-  function placeFood(kind, xPct, yPct) {
+  function placeBowl(xPct, yPct) {
     clearFood();
-    foodKind = kind;
-    const isBowl = kind === "feed";
     const cx = Math.max(20, Math.min(80, xPct));
     const cy = Math.max(66, Math.min(88, yPct));
     foodEl = document.createElement("div");
     foodEl.className = "food-prop";
-    foodEl.style.width = isBowl ? "76px" : "60px";
-    foodEl.style.height = isBowl ? "74px" : "54px";
+    foodEl.style.width = "76px";
+    foodEl.style.height = "74px";
     foodEl.style.left = cx + "%";
     foodEl.style.top = cy + "%";
     const img = document.createElement("img");
-    img.src = isBowl ? "food_bowl.png" : "bone_treat.png";
+    img.src = "food_bowl.png";
     img.draggable = false;
     foodEl.appendChild(img);
     stage.appendChild(foodEl);
-    foodTarget = { x: cx, y: cy };
+    foodTarget = { x: cx, y: cy, kind: "feed" };
     targetX = cx;
     targetY = cy;
     isTopView = false;
   }
 
-  // ── Mode buttons ──
+  // ── Mode Buttons ──
   document.querySelectorAll(".actions button").forEach(btn => {
     btn.addEventListener("click", () => {
-      unlockAudio();
       const next = btn.dataset.mode;
       mode = next;
       document.querySelectorAll(".actions button").forEach(b => b.classList.toggle("active", b === btn));
       clearFood();
+      ballPhys.active = false;
+      resetTool("ball");
+      resetTool("bone");
 
       if (next === "pet") {
         setRoom("living");
         hintLine.textContent = "빗이나 손가락으로 밤톨이를 문질러 줘";
-        playSFX("bark", 1200);
       } else if (next === "feed") {
         setRoom("kitchen");
         dogX = 50; dogY = 78; targetX = 50; targetY = 78;
         isTopView = false; angleIdx = 0; applyAngle();
         hintLine.textContent = "부엌 바닥을 눌러 사료그릇을 놔 줘";
-      } else if (next === "snack") {
-        setRoom("kitchen");
-        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
+      } else if (next === "play") {
+        setRoom("living");
+        dogX = 50; dogY = 74; targetX = 50; targetY = 74;
         isTopView = false; angleIdx = 0; applyAngle();
-        hintLine.textContent = "부엌 바닥을 눌러 뼈다귀 간식을 줘";
+        hintLine.textContent = "공을 벽으로 휙 던지거나 뼈다귀를 줘 봐";
       } else if (next === "wash") {
         setRoom("bathroom");
         dogX = 50; dogY = 78; targetX = 50; targetY = 78;
         isTopView = false; angleIdx = 0; applyAngle();
-        hintLine.textContent = "샤워기로 적시고 샴푸로 거품 낸 뒤 다시 헹궈 줘";
+        hintLine.textContent = "샤워기 → 샴푸 → 샤워기 → 수건으로 말려 줘";
       } else if (next === "sleep") {
         setRoom("bedroom");
-        dogX = 48; dogY = 76; targetX = 48; targetY = 76;
-        isTopView = false; angleIdx = 1; applyAngle();
+        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
         hintLine.textContent = "조용히 재우는 중…";
       }
+      updateToolVisibility();
     });
   });
 
   // ── Draggable Tools ──
+  function moveToolTo(el, clientX, clientY) {
+    const sr = stage.getBoundingClientRect();
+    const xPct = Math.max(8, Math.min(92, ((clientX - sr.left) / sr.width) * 100));
+    const yPct = Math.max(10, Math.min(92, ((clientY - sr.top) / sr.height) * 100));
+    el.style.left = xPct + "%";
+    el.style.top = yPct + "%";
+    return { xPct, yPct };
+  }
+
   function bindTool(toolName, el) {
     el.addEventListener("pointerdown", e => {
       e.stopPropagation();
-      unlockAudio();
       activeTool = toolName;
       pointerDown = true;
       lastPX = e.clientX;
       lastPY = e.clientY;
+      lastMoveTs = performance.now();
+      velX = 0; velY = 0;
       el.classList.add("dragging");
+      if (toolName === "ball") ballPhys.active = false;
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
       moveToolTo(el, e.clientX, e.clientY);
       if (toolName === "shower") {
         try { SFX.shower.play().catch(() => {}); } catch (err) {}
       }
     });
+
     el.addEventListener("pointermove", e => {
       if (activeTool !== toolName) return;
       e.stopPropagation();
+      const now = performance.now();
+      const dtMs = Math.max(8, now - lastMoveTs);
+      const dx = e.clientX - lastPX;
+      const dy = e.clientY - lastPY;
+      velX = (dx / dtMs) * 1000;
+      velY = (dy / dtMs) * 1000;
+      lastMoveTs = now;
       handleMove(e.clientX, e.clientY);
       moveToolTo(el, e.clientX, e.clientY);
     });
-    const endDrag = () => {
+
+    const endDrag = e => {
       if (activeTool !== toolName) return;
       el.classList.remove("dragging");
-      const home = TOOL_HOME[toolName];
-      el.style.left = home.left;
-      el.style.top = home.top;
+      const sr = stage.getBoundingClientRect();
+
+      if (toolName === "ball") {
+        const curX = parseFloat(el.style.left) || 18;
+        const curY = parseFloat(el.style.top) || 84;
+        ballPhys.active = true;
+        ballPhys.x = curX;
+        ballPhys.y = curY;
+        // Convert drag velocity (px/s) into %/s with lively bounce boost
+        let vxPct = (velX / sr.width) * 100 * 1.15;
+        let vyPct = (velY / sr.height) * 100 * 1.15;
+        // If just tapped without dragging, toss diagonally toward top wall!
+        if (Math.hypot(vxPct, vyPct) < 28) {
+          vxPct = (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60);
+          vyPct = -(110 + Math.random() * 60);
+        }
+        ballPhys.vx = Math.max(-240, Math.min(240, vxPct));
+        ballPhys.vy = Math.max(-240, Math.min(240, vyPct));
+        playSFX("bark", 1200);
+      } else if (toolName === "bone") {
+        const curX = parseFloat(el.style.left) || 82;
+        const curY = parseFloat(el.style.top) || 84;
+        foodTarget = { x: curX, y: Math.max(58, Math.min(90, curY)), kind: "bone" };
+        targetX = foodTarget.x;
+        targetY = foodTarget.y;
+        isTopView = false;
+      } else {
+        resetTool(toolName);
+      }
+
       if (toolName === "shower") {
         try { SFX.shower.pause(); SFX.shower.currentTime = 0; } catch (err) {}
       }
@@ -1027,21 +1077,15 @@
     el.addEventListener("pointercancel", endDrag);
   }
   bindTool("brush", brushTool);
+  bindTool("ball", ballTool);
+  bindTool("bone", boneTool);
   bindTool("shower", showerTool);
   bindTool("shampoo", shampooTool);
+  bindTool("towel", towelTool);
 
-  function moveToolTo(el, clientX, clientY) {
-    const sr = stage.getBoundingClientRect();
-    const xPct = Math.max(8, Math.min(92, ((clientX - sr.left) / sr.width) * 100));
-    const yPct = Math.max(10, Math.min(92, ((clientY - sr.top) / sr.height) * 100));
-    el.style.left = xPct + "%";
-    el.style.top = yPct + "%";
-  }
-
-  // ── Stage pointer events (white indicator + direct petting + food placement) ──
+  // ── Stage Direct Pointer Events ──
   stage.addEventListener("pointerdown", e => {
     if (e.target.closest(".angle-bar") || e.target.closest(".tool")) return;
-    unlockAudio();
     pointerDown = true;
     lastPX = e.clientX;
     lastPY = e.clientY;
@@ -1053,24 +1097,17 @@
     addWhiteTrail(lx, ly);
 
     if (mode === "feed") {
-      placeFood("feed", (lx / sr.width) * 100, (ly / sr.height) * 100);
-      return;
-    }
-    if (mode === "snack") {
-      placeFood("snack", (lx / sr.width) * 100, (ly / sr.height) * 100);
+      placeBowl((lx / sr.width) * 100, (ly / sr.height) * 100);
       return;
     }
 
     const col = sampleDogColor(e.clientX, e.clientY);
-    if (col && (mode === "pet" || mode === "sleep")) {
+    if (col && mode === "pet") {
       spawnFurStrands(lx, ly, 0, -1, col);
       squash = 0.09;
-      playSFX("pet", 260);
-      if (mode === "pet") {
-        tongueTimer = 1.05;
-        playSFX("pant", 3200);
-        if (Math.random() < 0.30) playSFX("bark", 1800);
-      }
+      petFaceTimer = 1.0;
+      playContinuous("pet");
+      playContinuous("pant");
     }
   });
 
@@ -1085,32 +1122,37 @@
 
     addWhiteTrail(lx, ly);
 
-    if (activeTool === "brush" || (!activeTool && (mode === "pet" || mode === "sleep"))) {
+    if (activeTool === "brush" || (!activeTool && mode === "pet")) {
       const col = sampleDogColor(clientX, clientY);
       if (!col) return;
       tilt = Math.max(-7, Math.min(7, dx * 0.4));
       squash = Math.min(0.13, squash + 0.025);
       if (furCooldown <= 0) {
-        furCooldown = 0.075;
+        furCooldown = 0.08;
         spawnFurStrands(lx, ly, dx, dy, col);
         happy = Math.min(100, happy + 1.0);
         saveStats(); renderStats();
-        playSFX("pet", 320);
-        if (mode === "pet") {
-          tongueTimer = 1.05;
-          playSFX("pant", 3800);
-        }
       }
+      petFaceTimer = 1.0;
+      playContinuous("pet");
+      playContinuous("pant");
     } else if (activeTool === "shampoo") {
-      if (foamCooldown <= 0) {
-        if (paintFoamAt(clientX, clientY)) {
-          foamCooldown = 0.055;
-          squash = Math.min(0.1, squash + 0.02);
-          clean = Math.min(100, clean + 1.2);
-          saveStats(); renderStats();
-          playSFX("bubble", 420);
-        }
+      if (foamCooldown <= 0 && paintFoamAt(clientX, clientY)) {
+        foamCooldown = 0.055;
+        squash = Math.min(0.1, squash + 0.02);
+        clean = Math.min(100, clean + 1.2);
+        saveStats(); renderStats();
+        playSFX("bubble", 480);
       }
+    } else if (activeTool === "towel") {
+      const col = sampleDogColor(clientX, clientY);
+      if (!col) return;
+      squash = Math.min(0.1, squash + 0.02);
+      if (wetness > 0) {
+        wetness = Math.max(0, wetness - 0.032);
+      }
+      if (foamAmount > 0) rinseFoam(0.06);
+      playContinuous("pet");
     }
   }
 
@@ -1119,9 +1161,7 @@
     handleMove(e.clientX, e.clientY);
   });
 
-  window.addEventListener("pointerup", () => {
-    pointerDown = false;
-  });
+  window.addEventListener("pointerup", () => { pointerDown = false; });
 
   // ── Main Loop ──
   let lastTs = performance.now();
@@ -1132,13 +1172,12 @@
 
     if (furCooldown > 0) furCooldown -= dt;
     if (foamCooldown > 0) foamCooldown -= dt;
-    if (waterCooldown > 0) waterCooldown -= dt;
 
-    // Gentle stat decay & drying
+    // Gentle stat decay & very slow natural drying
     hunger = Math.max(8, hunger - dt * 0.06);
     clean = Math.max(10, clean - dt * 0.03);
     if (activeTool !== "shower" && wetness > 0) {
-      wetness = Math.max(0, wetness - dt * 0.035);
+      wetness = Math.max(0, wetness - dt * 0.012);
     }
 
     if (isSleeping) {
@@ -1147,26 +1186,23 @@
       if (zzzTimer <= 0) {
         zzzTimer = 1.9;
         const sr = stage.getBoundingClientRect();
-        spawnDomParticle("z", sr.width * (dogX / 100) + 28, sr.height * (dogY / 100) - 108);
+        spawnDomParticle("z", sr.width * (dogX / 100) + 28, sr.height * (dogY / 100) - 96);
       }
     } else {
       happy = Math.max(12, happy - dt * 0.03);
     }
 
-    // Occasional bark (real single bark) during free time
-    if (!isSleeping) {
+    // Occasional bark (never while actively petting!)
+    if (!isSleeping && mode !== "pet") {
       barkTimer -= dt;
       if (barkTimer <= 0) {
-        barkTimer = 26 + Math.random() * 26;
-        if (Math.random() < 0.65) {
-          playSFX("bark", 2000);
-          hop = 9;
-        }
+        barkTimer = 26 + Math.random() * 24;
+        if (Math.random() < 0.65) { playSFX("bark", 2000); hop = 9; }
       }
     }
 
-    // Whine ONLY when hungry (<45) or dirty (<45)
-    if (!isSleeping && (hunger < 45 || clean < 45)) {
+    // Whine ONLY when hungry (<45) or dirty (<45) and not being petted
+    if (!isSleeping && mode !== "pet" && (hunger < 45 || clean < 45)) {
       whineTimer -= dt;
       if (whineTimer <= 0) {
         whineTimer = 18 + Math.random() * 14;
@@ -1174,7 +1210,7 @@
       }
     }
 
-    // Rare inner monologue
+    // Rare inner thoughts
     if (thoughtTimer > 0) {
       thoughtTimer -= dt;
       if (thoughtTimer <= 0) thoughtWrap.classList.remove("show");
@@ -1183,13 +1219,45 @@
       if (nextThoughtIn <= 0) maybeShowThought();
     }
 
+    // Bouncing ball physics against all 4 square walls!
+    if (ballPhys.active && activeTool !== "ball") {
+      ballPhys.x += ballPhys.vx * dt;
+      ballPhys.y += ballPhys.vy * dt;
+      const minX = 9, maxX = 91, minY = 12, maxY = 90;
+      if (ballPhys.x < minX) { ballPhys.x = minX; ballPhys.vx = Math.abs(ballPhys.vx) * 0.80; }
+      if (ballPhys.x > maxX) { ballPhys.x = maxX; ballPhys.vx = -Math.abs(ballPhys.vx) * 0.80; }
+      if (ballPhys.y < minY) { ballPhys.y = minY; ballPhys.vy = Math.abs(ballPhys.vy) * 0.80; }
+      if (ballPhys.y > maxY) { ballPhys.y = maxY; ballPhys.vy = -Math.abs(ballPhys.vy) * 0.80; }
+
+      // Gradual floor/air friction
+      const drag = Math.pow(0.28, dt);
+      ballPhys.vx *= drag;
+      ballPhys.vy *= drag;
+      ballPhys.rot += (ballPhys.vx * 3.5) * dt;
+
+      ballTool.style.left = ballPhys.x + "%";
+      ballTool.style.top = ballPhys.y + "%";
+      ballTool.style.transform = `translate(-50%, -50%) rotate(${ballPhys.rot.toFixed(1)}deg)`;
+
+      // Bamtol chases the bouncing ball in real time!
+      targetX = Math.max(20, Math.min(80, ballPhys.x));
+      targetY = Math.max(46, Math.min(88, ballPhys.y));
+
+      if (Math.hypot(ballPhys.vx, ballPhys.vy) < 5) {
+        ballPhys.active = false;
+        ballPhys.vx = 0; ballPhys.vy = 0;
+        happy = Math.min(100, happy + 10);
+        saveStats(); renderStats();
+        hop = 14;
+      }
+    }
+
     // Shower stream & wetting fur + rinsing foam
     const sr = stage.getBoundingClientRect();
     if (activeTool === "shower") {
       const shR = showerTool.getBoundingClientRect();
       const headX = shR.left - sr.left + shR.width * 0.80;
       const headY = shR.top - sr.top + shR.height * 0.42;
-
       for (let i = 0; i < 4; i++) {
         waterDrops.push({
           x: headX + (Math.random() - 0.5) * 16,
@@ -1200,24 +1268,20 @@
           maxLife: 0.65 + Math.random() * 0.25,
         });
       }
-
-      // Check if water stream hits Bamtol
       const dR = dogImg.getBoundingClientRect();
-      const dropLeft = headX + sr.left - 18;
-      const dropRight = headX + sr.left + 18;
-      if (dropRight >= dR.left && dropLeft <= dR.right && (headY + sr.top) < dR.bottom) {
-        wetness = Math.min(1, wetness + dt * 0.48);
+      if ((headX + sr.left + 18) >= dR.left && (headX + sr.left - 18) <= dR.right && (headY + sr.top) < dR.bottom) {
+        wetness = Math.min(1, wetness + dt * 0.46);
         rinseFoam(dt * 0.85);
-        clean = Math.min(100, clean + dt * 11);
+        clean = Math.min(100, clean + dt * 10);
         saveStats(); renderStats();
       }
     }
 
-    // Autonomous walking
+    // Autonomous walking / chasing
     const dist = Math.hypot(targetX - dogX, targetY - dogY);
-    if (dist > 1.2 && !isTopView && !isSleeping && activeTool === null) {
+    if (dist > 1.4 && !isTopView && !isSleeping && (activeTool === null || activeTool === "ball")) {
       isWalking = true;
-      const speed = foodTarget ? 28 : 11;
+      const speed = (foodTarget || ballPhys.active) ? 30 : 11;
       const vx = ((targetX - dogX) / dist) * speed * dt;
       const vy = ((targetY - dogY) / dist) * speed * dt;
       dogX += vx;
@@ -1228,9 +1292,10 @@
     } else {
       if (isWalking) {
         isWalking = false;
-        if (foodTarget && foodEl) {
-          const isBowl = foodKind === "feed";
-          clearFood();
+        if (foodTarget) {
+          const isBowl = foodTarget.kind === "feed";
+          if (isBowl) clearFood();
+          else { foodTarget = null; resetTool("bone"); }
           hunger = Math.min(100, hunger + (isBowl ? 26 : 16));
           happy = Math.min(100, happy + (isBowl ? 6 : 12));
           saveStats(); renderStats();
@@ -1244,8 +1309,7 @@
         if (wanderTimer <= 0) {
           wanderTimer = 4.5 + Math.random() * 4.5;
           if (Math.random() < 0.45) {
-            targetX = dogX; targetY = dogY;
-            angleIdx = 0; applyAngle();
+            targetX = dogX; targetY = dogY; angleIdx = 0; applyAngle();
           } else {
             targetX = 32 + Math.random() * 36;
             targetY = 72 + Math.random() * 12;
@@ -1254,21 +1318,17 @@
       }
     }
 
-    // Tongue & eye-blink expression timers on front view
-    if (tongueTimer > 0) tongueTimer = Math.max(0, tongueTimer - dt);
-    if (!isSleeping && !isTopView && angleIdx === 0 && tongueTimer <= 0) {
-      if (blinkTimer > 0) {
-        blinkTimer = Math.max(0, blinkTimer - dt);
-      } else {
+    // Expressions: closed eyes during petting/brushing & natural blinking
+    if (petFaceTimer > 0) petFaceTimer = Math.max(0, petFaceTimer - dt);
+    if (!isSleeping && !isTopView && angleIdx === 0 && petFaceTimer <= 0) {
+      if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
+      else {
         nextBlinkIn -= dt;
-        if (nextBlinkIn <= 0) {
-          blinkTimer = 0.14;
-          nextBlinkIn = 3.0 + Math.random() * 3.4;
-        }
+        if (nextBlinkIn <= 0) { blinkTimer = 0.14; nextBlinkIn = 3.0 + Math.random() * 3.4; }
       }
     }
     if (!isSleeping && !isTopView && angleIdx === 0) {
-      const wantSrc = (tongueTimer > 0 || blinkTimer > 0) ? "front_blink.png" : "front.png";
+      const wantSrc = (petFaceTimer > 0 || blinkTimer > 0) ? "front_blink.png" : "front.png";
       if (dogImg.getAttribute("src") !== wantSrc) dogImg.setAttribute("src", wantSrc);
     }
 
@@ -1277,9 +1337,7 @@
     tilt *= Math.pow(0.06, dt);
     hop *= Math.pow(0.015, dt);
 
-    const breatheRate = isSleeping ? 1.5 : 2.8;
-    const breatheAmp = isSleeping ? 0.0 : 0.022;
-    const breathe = Math.sin(phase * breatheRate) * breatheAmp;
+    const breathe = isSleeping ? 0 : Math.sin(phase * 2.8) * 0.022;
     const walkBob = isWalking ? Math.abs(Math.sin(phase * 13)) * 8 : 0;
     const walkTilt = isWalking ? Math.sin(phase * 13) * 3.0 : 0;
 
@@ -1288,115 +1346,91 @@
     dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${1 - squash + breathe})`;
     dogImg.style.transform = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
 
-    // Curled sleeping pose: gently lift ONLY the back region (bottom paws/belly stay anchored!)
-    if (isSleeping && spriteData["sleep.png"]) {
+    // Wet fur darkening
+    const bri = 1 - wetness * 0.28;
+    const sat = 1 + wetness * 0.18;
+    const con = 1 + wetness * 0.08;
+    dogImg.style.filter = `drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16)) brightness(${bri.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
+
+    // FIXED Curled sleeping pose back-breathing (lifts rounded back visibly up & down!)
+    if (isSleeping && spriteData["sleep.png"] && spriteData["sleep.png"].ready) {
       const sb = spriteData["sleep.png"];
       const sw = sleepCanvas.width, sh = sleepCanvas.height;
       sleepCtx.clearRect(0, 0, sw, sh);
-      const lift = (Math.sin(phase * 1.45 - Math.PI / 2) * 0.5 + 0.5) * 6.5; // 0..6.5px slow inhale/exhale
-      // Draw vertical slices so the rounded back rises smoothly while head & bottom stay calm
-      const cols = 56;
+      // 0 .. 16px clear slow breathing lift
+      const inhale = Math.sin(phase * 1.55 - Math.PI / 2) * 0.5 + 0.5;
+      const lift = inhale * 16.0;
+      const topPad = 20; // headroom so back never clips!
+      const footY = (520 / 560) * sh;
+      const srcFootY = (520 / 560) * sb.h;
+      const cols = 48;
       const sliceW = sw / cols;
       for (let i = 0; i < cols; i++) {
         const u = (i + 0.5) / cols;
-        // Back hump weight: peaks around u=0.58 (middle-right rounded back), zero at far edges/front nose
-        const backWeight = Math.exp(-Math.pow((u - 0.58) / 0.24, 2));
+        // Rounded back hump peaks around u=0.58; front face & edges stay calm
+        const backWeight = Math.exp(-Math.pow((u - 0.58) / 0.25, 2));
         const colLift = lift * backWeight;
         const sx0 = (i / cols) * sb.w;
         const sSlice = sb.w / cols;
-        // Keep floor row anchored by drawing slightly taller from the back top down to floor y=520/560
-        const footY = (520 / 560) * sh;
-        const topY = Math.max(0, 0 - colLift);
+        const topY = topPad - colLift;
         const destH = footY - topY;
-        const srcH = (520 / 560) * sb.h;
-        sleepCtx.drawImage(sb.img, sx0, 0, sSlice, srcH, i * sliceW, topY, sliceW + 0.6, destH);
-        // Bottom margin under footY
-        sleepCtx.drawImage(sb.img, sx0, srcH, sSlice, sb.h - srcH, i * sliceW, footY, sliceW + 0.6, sh - footY);
+        sleepCtx.drawImage(sb.img, sx0, 0, sSlice, srcFootY, i * sliceW, topY, sliceW + 0.7, destH);
+        sleepCtx.drawImage(sb.img, sx0, srcFootY, sSlice, sb.h - srcFootY, i * sliceW, footY, sliceW + 0.7, sh - footY);
       }
     }
-
-    // Wet fur darkening effect
-    const bri = 1 - wetness * 0.24;
-    const sat = 1 + wetness * 0.16;
-    const con = 1 + wetness * 0.08;
-    dogImg.style.filter = `drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16)) brightness(${bri.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
 
     const shadowScale = Math.max(0.76, 1 - (hop + walkBob) / 100);
     dogShadow.style.transform = `translateX(-50%) scale(${shadowScale})`;
 
-    // Thought bubble above head
     thoughtWrap.style.left = (sr.width * (dogX / 100)) + "px";
     thoughtWrap.style.top = (sr.height * (dogY / 100) - 148) + "px";
 
     // Draw FX Canvas
     fxCtx.clearRect(0, 0, sr.width, sr.height);
 
-    // Water drops
     for (let i = waterDrops.length - 1; i >= 0; i--) {
       const w = waterDrops[i];
       w.life += dt;
       if (w.life >= w.maxLife || w.y > sr.height) { waterDrops.splice(i, 1); continue; }
-      w.x += w.vx * dt;
-      w.y += w.vy * dt;
+      w.x += w.vx * dt; w.y += w.vy * dt;
       const a = 0.72 * (1 - w.life / w.maxLife);
       fxCtx.strokeStyle = `rgba(176, 224, 248, ${a.toFixed(3)})`;
-      fxCtx.lineWidth = 2.1;
-      fxCtx.lineCap = "round";
-      fxCtx.beginPath();
-      fxCtx.moveTo(w.x, w.y);
-      fxCtx.lineTo(w.x - w.vx * 0.03, w.y - 10);
-      fxCtx.stroke();
+      fxCtx.lineWidth = 2.1; fxCtx.lineCap = "round";
+      fxCtx.beginPath(); fxCtx.moveTo(w.x, w.y); fxCtx.lineTo(w.x - w.vx * 0.03, w.y - 10); fxCtx.stroke();
     }
 
-    // White touch trail
     for (let i = touchTrail.length - 1; i >= 0; i--) {
       const t = touchTrail[i];
       t.life += dt;
       if (t.life >= t.maxLife) { touchTrail.splice(i, 1); continue; }
       const a = 1 - t.life / t.maxLife;
       fxCtx.fillStyle = `rgba(255, 255, 255, ${(a * 0.85).toFixed(3)})`;
-      fxCtx.beginPath();
-      fxCtx.arc(t.x, t.y, 3.5 + a * 3.5, 0, Math.PI * 2);
-      fxCtx.fill();
+      fxCtx.beginPath(); fxCtx.arc(t.x, t.y, 3.5 + a * 3.5, 0, Math.PI * 2); fxCtx.fill();
     }
 
-    // White ripples
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
       rp.life += dt;
       if (rp.life >= rp.maxLife) { ripples.splice(i, 1); continue; }
       const p = rp.life / rp.maxLife;
-      const rNow = rp.r + (rp.maxR - rp.r) * p;
       const a = (1 - p) * 0.9;
       fxCtx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
       fxCtx.lineWidth = 2.3 * (1 - p * 0.5);
-      fxCtx.beginPath();
-      fxCtx.arc(rp.x, rp.y, rNow, 0, Math.PI * 2);
-      fxCtx.stroke();
+      fxCtx.beginPath(); fxCtx.arc(rp.x, rp.y, rp.r + (rp.maxR - rp.r) * p, 0, Math.PI * 2); fxCtx.stroke();
     }
 
-    // Matching-color fur strands
     for (let i = furStrands.length - 1; i >= 0; i--) {
       const f = furStrands[i];
       f.life += dt;
       if (f.life >= f.maxLife) { furStrands.splice(i, 1); continue; }
-      f.vy += 96 * dt;
-      f.vx *= Math.pow(0.28, dt);
+      f.vy += 96 * dt; f.vx *= Math.pow(0.28, dt);
       f.x += f.vx * dt + Math.sin(phase * 7 + i) * 12 * dt;
-      f.y += f.vy * dt;
-      f.ang += f.vang * dt;
+      f.y += f.vy * dt; f.ang += f.vang * dt;
       const a = Math.min(1, (1 - f.life / f.maxLife) * 1.3);
       fxCtx.save();
-      fxCtx.translate(f.x, f.y);
-      fxCtx.rotate(f.ang);
-      fxCtx.globalAlpha = a;
-      fxCtx.strokeStyle = f.color;
-      fxCtx.lineWidth = 1.8;
-      fxCtx.lineCap = "round";
-      fxCtx.beginPath();
-      fxCtx.moveTo(-f.len * 0.5, 0);
-      fxCtx.quadraticCurveTo(0, f.curve, f.len * 0.5, 0);
-      fxCtx.stroke();
+      fxCtx.translate(f.x, f.y); fxCtx.rotate(f.ang); fxCtx.globalAlpha = a;
+      fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 1.8; fxCtx.lineCap = "round";
+      fxCtx.beginPath(); fxCtx.moveTo(-f.len * 0.5, 0); fxCtx.quadraticCurveTo(0, f.curve, f.len * 0.5, 0); fxCtx.stroke();
       fxCtx.restore();
     }
 
