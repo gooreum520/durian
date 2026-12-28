@@ -822,7 +822,7 @@
   let poopState = "idle"; // "idle" | "circle" | "poop"
   let poopTimer = 0;
   let poopCircleStep = 0;
-  let nextPoopIn = 18 + Math.random() * 14;
+  let nextPoopIn = 85 + Math.random() * 40;
   let poopIdSeq = Date.now();
   const poopLayer = document.getElementById("poopLayer");
   const trashCan = document.getElementById("trashCan");
@@ -1780,9 +1780,9 @@
             applyAngle();
             eatingAnimTimer = 1.75; // 옴뇸뇸 open/closed chewing animation!
           }
-          // Eating gently speeds up the next poop timing
+          // Eating sets poop countdown down to ~30s
           if (poopState === "idle") {
-            nextPoopIn = Math.min(nextPoopIn, 9 + Math.random() * 8);
+            nextPoopIn = Math.min(nextPoopIn, 30);
           }
           hop = 12;
           playSFX("eat", 300);
@@ -1840,7 +1840,7 @@
       poopShakeX = Math.sin(phase * 48) * 3.2; // 부르르 shivering while straining!
       if (poopTimer <= 0) {
         poopState = "idle";
-        nextPoopIn = 34 + Math.random() * 24;
+        nextPoopIn = 90 + Math.random() * 45;
         const px = Math.max(14, Math.min(86, dogX + 11));
         const py = Math.max(66, Math.min(89, dogY + 3));
         poops.push({ id: ++poopIdSeq, x: Math.round(px), y: Math.round(py) });
