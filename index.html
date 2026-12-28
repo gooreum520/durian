@@ -3,20 +3,31 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>내 강아지</title>
+<title>밤톨이 키우기</title>
 <style>
-  :root {
-    --bg: #efe4d6;
-    --frame: #c8b099;
-    --panel: rgba(255, 250, 244, 0.94);
-    --ink: #5a4334;
-    --ink-soft: #8d7361;
-    --accent: #d8a27c;
-    --accent-dark: #b9825c;
-    --happy: #e89999;
-    --hunger: #e8bd78;
-    --clean: #97c4d6;
-    --sleep: #b0a4d4;
+  @font-face {
+    font-family: 'Paperlogy';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Paperlogy';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Paperlogy';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Paperlogy';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-display: swap;
   }
 
   * {
@@ -26,121 +37,70 @@
     -webkit-user-select: none;
   }
 
-  html, body {
+  body {
     margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background-color: #fbf6ef;
+    background-image:
+      linear-gradient(90deg, rgba(232, 214, 192, 0.45) 50%, transparent 50%),
+      linear-gradient(rgba(232, 214, 192, 0.45) 50%, transparent 50%);
+    background-size: 48px 48px;
+    color: #6d5342;
+    font-family: 'Paperlogy', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
   }
 
-  .app {
+  .shell {
     position: relative;
     width: 100%;
-    height: 100%;
-    max-width: 560px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    background: #f8f0e6;
-    box-shadow: 0 0 32px rgba(90, 67, 52, 0.14);
-    overflow: hidden;
+    max-width: 410px;
+    background: #fffdf9;
+    border: 3px solid #d5bfa8;
+    border-radius: 30px;
+    padding: 16px;
+    box-shadow: 0 18px 44px rgba(154, 120, 88, 0.22);
   }
 
-  /* ── Top HUD ── */
-  .hud {
-    position: relative;
-    z-index: 20;
+  .title-row {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: calc(env(safe-area-inset-top) + 10px) 12px 8px;
-    background: var(--panel);
-    border-bottom: 2px solid var(--frame);
-  }
-
-  .name-tag {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: #fffdf9;
-    border: 2px solid var(--frame);
-    color: var(--ink);
-    cursor: pointer;
-    transition: transform 0.1s ease;
+    margin-bottom: 10px;
   }
-  .name-tag:active { transform: scale(0.95); }
 
-  .dog-name {
-    font-size: 16px;
+  .game-title {
+    margin: 0;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: -0.2px;
+    color: #5b4333;
+    letter-spacing: -0.3px;
   }
 
-  .name-badge {
-    font-size: 10px;
-    color: var(--ink-soft);
-    background: #efe3d4;
-    padding: 2px 6px;
+  .badge {
+    padding: 4px 11px;
     border-radius: 999px;
-  }
-
-  .stats-pill {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 10px;
-    border-radius: 16px;
-    background: #fffdf9;
-    border: 2px solid var(--frame);
-  }
-
-  .stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    min-width: 38px;
-  }
-
-  .stat-label {
-    font-size: 10px;
+    background: #f5ebdf;
+    border: 1.5px solid #dac5ae;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: #7c614f;
   }
 
-  .stat-bar {
-    width: 38px;
-    height: 6px;
-    border-radius: 999px;
-    background: #eaded0;
-    overflow: hidden;
-  }
-
-  .stat-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.3s ease;
-  }
-  .stat-fill.happy { background: var(--happy); }
-  .stat-fill.hunger { background: var(--hunger); }
-  .stat-fill.clean { background: var(--clean); }
-
-  /* ── Stage (Room Area) ── */
-  .stage {
+  /* Square room screen matching Jiok2's cozy frame */
+  .screen-wrap {
     position: relative;
-    flex: 1;
-    min-height: 0;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    border: 3px solid #d5bfa8;
     overflow: hidden;
-    touch-action: none;
     background: #efe4d6;
+    touch-action: none;
+    box-shadow: inset 0 2px 10px rgba(96, 68, 44, 0.12);
   }
 
   .room-bg {
@@ -149,140 +109,111 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
     image-rendering: pixelated;
     pointer-events: none;
-    transition: opacity 0.25s ease, filter 0.45s ease;
+    transition: filter 0.45s ease;
   }
-
   .room-bg.sleeping {
-    filter: brightness(0.68) saturate(0.88) contrast(1.04);
+    filter: brightness(0.68) saturate(0.86) contrast(1.04);
   }
 
-  /* Warm lamp glow in bedroom when sleeping */
   .night-tint {
     position: absolute;
     inset: 0;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.45s ease;
-    background:
-      radial-gradient(circle at 38% 34%, rgba(255, 228, 174, 0.24) 0%, rgba(26, 30, 56, 0.36) 72%);
+    background: radial-gradient(circle at 38% 34%, rgba(255, 228, 174, 0.22) 0%, rgba(26, 30, 56, 0.34) 76%);
     z-index: 4;
   }
   .night-tint.show { opacity: 1; }
 
-  /* Soft room name chip */
-  .room-chip {
-    position: absolute;
-    z-index: 16;
-    left: 12px;
-    top: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 250, 244, 0.86);
-    border: 1.5px solid var(--frame);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink-soft);
-    pointer-events: none;
-  }
-
-  /* Side angle buttons */
+  /* Subtle top angle switcher */
   .angle-bar {
     position: absolute;
-    z-index: 16;
-    right: 10px;
-    top: 12px;
+    z-index: 18;
+    right: 8px;
+    top: 8px;
     display: flex;
-    gap: 6px;
+    gap: 5px;
   }
-
   .angle-btn {
-    width: 38px;
-    height: 38px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    border: 2px solid var(--frame);
-    background: rgba(255, 250, 244, 0.88);
-    color: var(--ink);
-    font-size: 12px;
+    border: 1.5px solid #d5bfa8;
+    background: rgba(255, 251, 245, 0.86);
+    color: #6d5342;
+    font-size: 11px;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 3px 8px rgba(90, 67, 52, 0.14);
-    transition: transform 0.1s ease, background 0.15s ease;
   }
   .angle-btn:active { transform: scale(0.92); }
   .angle-btn.active {
-    background: var(--accent);
-    border-color: var(--accent-dark);
+    background: #d8a27c;
+    border-color: #b9825c;
     color: #fff;
   }
 
-  /* Thought Bubble (rare inner monologue only) */
+  /* Thought bubble (rare inner monologue only) */
   .thought-wrap {
     position: absolute;
-    z-index: 18;
+    z-index: 20;
     pointer-events: none;
-    transform: translate(-50%, -100%) scale(0.88);
+    transform: translate(-50%, -100%) scale(0.86);
     opacity: 0;
-    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
   }
   .thought-wrap.show {
     opacity: 1;
     transform: translate(-50%, -112%) scale(1);
   }
   .thought-bubble {
-    padding: 7px 14px;
+    padding: 5px 11px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.94);
-    border: 2px solid #d5c1af;
-    box-shadow: 0 6px 16px rgba(90, 67, 52, 0.14);
-    font-size: 13px;
+    border: 1.5px solid #d5c1af;
+    box-shadow: 0 4px 12px rgba(90, 67, 52, 0.14);
+    font-size: 11.5px;
     font-weight: 700;
     color: #6b5241;
     white-space: nowrap;
   }
   .thought-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.94);
     border: 1.5px solid #d5c1af;
-    margin: 3px auto 0;
+    margin: 2px auto 0;
   }
-  .thought-dot.sm {
-    width: 5px;
-    height: 5px;
-    margin-top: 2px;
-  }
+  .thought-dot.sm { width: 4px; height: 4px; margin-top: 2px; }
 
-  /* Dog Container (strict square matching 560x560 sprites) */
+  /* Dog container (strict square matching 560x560 sprites) */
   .dog-wrap {
     position: absolute;
     z-index: 10;
     left: 50%;
-    top: 70%;
-    width: min(230px, 56vw);
-    height: min(230px, 56vw);
+    top: 76%;
+    width: 170px;
+    height: 170px;
     transform: translate(-50%, -86%);
     pointer-events: none;
-    will-change: left, top;
   }
 
   .dog-shadow {
     position: absolute;
     left: 50%;
-    bottom: 6%;
-    width: 60%;
+    bottom: 5%;
+    width: 58%;
     height: 11%;
     transform: translateX(-50%);
     border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(84, 57, 36, 0.34) 0%, rgba(84, 57, 36, 0) 76%);
     pointer-events: none;
-    transition: transform 0.12s ease;
   }
 
   .dog-sprite-box {
@@ -293,292 +224,262 @@
   }
 
   .dog-img {
+    position: relative;
     width: 100%;
     height: 100%;
     object-fit: contain;
     object-position: bottom center;
     pointer-events: none;
-    filter: drop-shadow(0 5px 8px rgba(84, 57, 36, 0.14));
-    will-change: transform;
+    filter: drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16));
+    will-change: transform, filter;
   }
 
-  /* Dirt spots when cleanliness is low */
+  /* Opaque white shampoo foam locked to dog body (eyes/nose masked out) */
+  .foam-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  /* Dirt spots when low cleanliness */
   .dirt-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 12;
+    z-index: 11;
   }
   .dirt-dot {
     position: absolute;
-    width: 9px;
-    height: 7px;
+    width: 7px;
+    height: 6px;
     border-radius: 50%;
-    background: rgba(110, 82, 56, 0.42);
+    background: rgba(110, 82, 56, 0.44);
     filter: blur(0.6px);
   }
 
-  /* Interactive Props */
-  .prop {
+  /* Room props / draggable tools (smaller than Bamtol) */
+  .tool {
+    position: absolute;
+    z-index: 16;
+    cursor: grab;
+    touch-action: none;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 4px 7px rgba(78, 52, 32, 0.24));
+    transition: transform 0.08s ease;
+    display: none;
+  }
+  .tool.visible { display: block; }
+  .tool.dragging {
+    z-index: 26;
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.08);
+    transition: none;
+  }
+  .tool img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .food-prop {
     position: absolute;
     z-index: 11;
     pointer-events: none;
-    font-size: 34px;
     transform: translate(-50%, -50%);
-    filter: drop-shadow(0 5px 8px rgba(84, 57, 36, 0.2));
+    filter: drop-shadow(0 4px 7px rgba(78, 52, 32, 0.22));
+  }
+  .food-prop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
-  .toy-ball {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 30%, #ffb09c 0%, #e56a5c 62%, #b5453b 100%);
-    border: 2px solid #fff7f0;
-    box-shadow: 0 7px 12px rgba(80, 40, 24, 0.24);
-  }
-
-  /* Hair strands + white touch indicator canvas */
+  /* FX canvas: fur strands, water stream, white touch ripples & trail */
   .fx-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 22;
+    z-index: 24;
   }
 
-  /* Bubble / Zzz floating particles */
+  /* Zzz / small floating marks */
   .particle {
     position: absolute;
-    z-index: 19;
+    z-index: 21;
     pointer-events: none;
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff8ee;
+    text-shadow: 0 2px 5px rgba(74, 52, 36, 0.35);
     transform: translate(-50%, -50%);
-    animation: floatUp 1.0s ease-out forwards;
+    animation: floatUp 1.2s ease-out forwards;
   }
   @keyframes floatUp {
-    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.75); }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 58px)) scale(1.18); }
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 48px)) scale(1.15); }
   }
 
-  /* ── Bottom Action Dock (6 buttons) ── */
-  .dock {
-    position: relative;
-    z-index: 25;
-    background: var(--panel);
-    border-top: 2px solid var(--frame);
-    padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
-  }
-
-  .dock-grid {
+  /* Stats strip */
+  .stats {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-  }
-
-  .dock-btn {
-    min-height: 52px;
-    padding: 5px 1px;
-    border-radius: 14px;
-    border: 2px solid #dfd0be;
-    background: #fffdf9;
-    color: var(--ink);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    cursor: pointer;
-    box-shadow: 0 2px 0 #dfd0be;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
-  }
-  .dock-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 #dfd0be;
-  }
-  .dock-btn.active {
-    background: #f8e9dc;
-    border-color: var(--accent-dark);
-    box-shadow: 0 2px 0 var(--accent-dark);
-  }
-
-  .dock-emoji { font-size: 18px; line-height: 1; }
-  .dock-label {
-    font-size: 10.5px;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.2px;
-  }
-
-  /* ── Name Modal ── */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(58, 39, 24, 0.42);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .modal-backdrop.open { display: flex; }
-
-  .modal-card {
-    width: 100%;
-    max-width: 300px;
-    background: #fffaf2;
-    border: 2px solid var(--frame);
-    border-radius: 22px;
-    padding: 18px;
-    box-shadow: 0 16px 40px rgba(60, 38, 20, 0.28);
-    text-align: center;
-  }
-  .modal-title {
-    font-size: 18px;
-    font-weight: 800;
-    margin: 0 0 12px;
-  }
-  .name-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    border: 2px solid var(--frame);
-    background: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--ink);
-    text-align: center;
-    outline: none;
-  }
-  .name-input:focus { border-color: var(--accent-dark); }
-  .modal-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     margin-top: 12px;
   }
-  .modal-btn {
-    min-height: 42px;
-    border-radius: 12px;
-    border: 2px solid var(--frame);
-    background: #f3e8db;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
+  .stat-box {
+    background: #fbf4ec;
+    border: 1.5px solid #e0ceba;
+    border-radius: 14px;
+    padding: 7px 9px;
   }
-  .modal-btn.primary {
-    background: var(--accent);
-    border-color: var(--accent-dark);
-    color: #fff;
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7c614f;
+    margin-bottom: 4px;
+  }
+  .stat-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: #eaded0;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.28s ease;
+  }
+  .stat-fill.happy { background: #e89999; }
+  .stat-fill.hunger { background: #e8bd78; }
+  .stat-fill.clean { background: #97c4d6; }
+
+  /* 5 action buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .actions button {
+    border: 2px solid #dfd0be;
+    background: #fffdf9;
+    color: #6d5342;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 2px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #dfd0be;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  }
+  .actions button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #dfd0be;
+  }
+  .actions button.active {
+    background: #f6e7d7;
+    border-color: #c4926c;
+    box-shadow: 0 3px 0 #c4926c;
+    color: #563e2e;
+  }
+
+  .hint-line {
+    margin: 9px 0 0;
+    text-align: center;
+    font-size: 11px;
+    color: #9b8270;
+    font-weight: 600;
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- Top HUD -->
-  <div class="hud">
-    <button class="name-tag" id="nameBtn" type="button" aria-label="이름 바꾸기">
-      <span class="dog-name" id="dogNameLabel">멍멍이</span>
-      <span class="name-badge">이름</span>
-    </button>
+  <div class="shell">
+    <div class="title-row">
+      <h1 class="game-title">밤톨이 키우기</h1>
+      <span class="badge" id="roomBadge">거실</span>
+    </div>
 
-    <div class="stats-pill" aria-label="강아지 상태">
-      <div class="stat-item">
-        <span class="stat-label">기분</span>
+    <div class="screen-wrap" id="stage">
+      <img class="room-bg" id="roomBg" src="living_room.png" alt="방 배경" draggable="false" />
+      <div class="night-tint" id="nightTint"></div>
+
+      <div class="angle-bar">
+        <button class="angle-btn" id="rotLeftBtn" type="button" aria-label="왼쪽 돌리기">◀</button>
+        <button class="angle-btn" id="rotRightBtn" type="button" aria-label="오른쪽 돌리기">▶</button>
+        <button class="angle-btn" id="topViewBtn" type="button" aria-label="위에서 보기">위</button>
+      </div>
+
+      <div class="thought-wrap" id="thoughtWrap">
+        <div class="thought-bubble" id="thoughtText">심심해</div>
+        <div class="thought-dot"></div>
+        <div class="thought-dot sm"></div>
+      </div>
+
+      <!-- Bamtol -->
+      <div class="dog-wrap" id="dogWrap">
+        <div class="dog-shadow" id="dogShadow"></div>
+        <div class="dog-sprite-box" id="dogSpriteBox">
+          <img class="dog-img" id="dogImg" src="front.png" alt="밤톨이" draggable="false" />
+          <div class="dirt-layer" id="dirtLayer"></div>
+          <canvas class="foam-canvas" id="foamCanvas" width="280" height="280"></canvas>
+        </div>
+      </div>
+
+      <!-- Living room brush -->
+      <div class="tool visible" id="brushTool" style="width:60px;height:60px;left:84%;top:83%;">
+        <img src="dog_brush.png" alt="빗" draggable="false" />
+      </div>
+
+      <!-- Bathroom shower & shampoo -->
+      <div class="tool" id="showerTool" style="width:74px;height:70px;left:16%;top:36%;">
+        <img src="shower_head.png" alt="샤워기" draggable="false" />
+      </div>
+      <div class="tool" id="shampooTool" style="width:62px;height:66px;left:85%;top:82%;">
+        <img src="shampoo.png" alt="샴푸" draggable="false" />
+      </div>
+
+      <canvas class="fx-canvas" id="fxCanvas"></canvas>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-head"><span>기분</span><span id="happyNum">85</span></div>
         <div class="stat-bar"><div class="stat-fill happy" id="happyBar" style="width:85%"></div></div>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">배부름</span>
+      <div class="stat-box">
+        <div class="stat-head"><span>배부름</span><span id="hungerNum">72</span></div>
         <div class="stat-bar"><div class="stat-fill hunger" id="hungerBar" style="width:72%"></div></div>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">청결</span>
+      <div class="stat-box">
+        <div class="stat-head"><span>청결</span><span id="cleanNum">88</span></div>
         <div class="stat-bar"><div class="stat-fill clean" id="cleanBar" style="width:88%"></div></div>
       </div>
     </div>
+
+    <div class="actions">
+      <button type="button" class="active" data-mode="pet">쓰다듬기</button>
+      <button type="button" data-mode="feed">밥</button>
+      <button type="button" data-mode="snack">간식</button>
+      <button type="button" data-mode="wash">목욕</button>
+      <button type="button" data-mode="sleep">재우기</button>
+    </div>
+
+    <p class="hint-line" id="hintLine">빗이나 손가락으로 밤톨이를 문질러 줘</p>
   </div>
-
-  <!-- Stage -->
-  <div class="stage" id="stage">
-    <img class="room-bg" id="roomBg" src="living_room.png" alt="방 배경" draggable="false" />
-    <div class="night-tint" id="nightTint"></div>
-
-    <div class="room-chip" id="roomChip">거실 · 정면</div>
-
-    <div class="angle-bar" aria-label="각도 보기">
-      <button class="angle-btn" id="rotLeftBtn" type="button" aria-label="왼쪽 돌리기">◀</button>
-      <button class="angle-btn" id="rotRightBtn" type="button" aria-label="오른쪽 돌리기">▶</button>
-      <button class="angle-btn" id="topViewBtn" type="button" aria-label="위에서 보기">위</button>
-    </div>
-
-    <!-- Rare inner thought bubble -->
-    <div class="thought-wrap" id="thoughtWrap">
-      <div class="thought-bubble" id="thoughtText">심심해</div>
-      <div class="thought-dot"></div>
-      <div class="thought-dot sm"></div>
-    </div>
-
-    <!-- Dog -->
-    <div class="dog-wrap" id="dogWrap">
-      <div class="dog-shadow" id="dogShadow"></div>
-      <div class="dog-sprite-box" id="dogSpriteBox">
-        <img class="dog-img" id="dogImg" src="front.png" alt="강아지" draggable="false" />
-        <div class="dirt-layer" id="dirtLayer"></div>
-      </div>
-    </div>
-
-    <!-- FX Canvas: fur strands + white touch indicators -->
-    <canvas class="fx-canvas" id="fxCanvas"></canvas>
-  </div>
-
-  <!-- Bottom Action Dock -->
-  <div class="dock">
-    <div class="dock-grid">
-      <button class="dock-btn active" data-mode="pet" type="button">
-        <span class="dock-emoji">🤚</span>
-        <span class="dock-label">쓰다듬기</span>
-      </button>
-      <button class="dock-btn" data-mode="spin" type="button">
-        <span class="dock-emoji">🔄</span>
-        <span class="dock-label">돌려보기</span>
-      </button>
-      <button class="dock-btn" data-mode="snack" type="button">
-        <span class="dock-emoji">🦴</span>
-        <span class="dock-label">간식</span>
-      </button>
-      <button class="dock-btn" data-mode="ball" type="button">
-        <span class="dock-emoji">🎾</span>
-        <span class="dock-label">공놀이</span>
-      </button>
-      <button class="dock-btn" data-mode="wash" type="button">
-        <span class="dock-emoji">🧼</span>
-        <span class="dock-label">목욕</span>
-      </button>
-      <button class="dock-btn" data-mode="sleep" type="button">
-        <span class="dock-emoji">😴</span>
-        <span class="dock-label">재우기</span>
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- Name Modal -->
-<div class="modal-backdrop" id="nameModal">
-  <div class="modal-card">
-    <h2 class="modal-title">강아지 이름</h2>
-    <input class="name-input" id="nameInput" type="text" maxlength="10" placeholder="예: 두리안, 구름이" />
-    <div class="modal-actions">
-      <button class="modal-btn" id="nameCancelBtn" type="button">취소</button>
-      <button class="modal-btn primary" id="nameSaveBtn" type="button">저장</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (() => {
-  // ── Rooms ──
   const ROOMS = {
     living:   { src: "living_room.png", label: "거실" },
     kitchen:  { src: "kitchen.png",     label: "부엌" },
@@ -586,7 +487,6 @@
     bedroom:  { src: "bedroom.png",     label: "침실" },
   };
 
-  // ── Turnaround Sprites (6 horizontal angles + top view, all 560x560 aligned) ──
   const ANGLES = [
     { src: "front.png",     flip: false, label: "정면" },
     { src: "front_l45.png", flip: false, label: "왼쪽 45°" },
@@ -596,7 +496,14 @@
     { src: "front_l45.png", flip: true,  label: "오른쪽 45°" },
   ];
 
-  // Offscreen pixel buffers for accurate fur-color sampling at exact touch point
+  // Measured eye/nose exclusion circles (normalized on 560x560 front.png)
+  const FACE_MASKS = [
+    { cx: 0.388, cy: 0.378, r: 0.068 }, // left eye
+    { cx: 0.606, cy: 0.375, r: 0.068 }, // right eye
+    { cx: 0.495, cy: 0.491, r: 0.075 }, // nose
+  ];
+
+  // Offscreen sprite pixel buffers for fur sampling & foam alpha clipping
   const spriteData = {};
   ["front.png", "front_l45.png", "side_l.png", "back.png", "top.png"].forEach(src => {
     const im = new Image();
@@ -606,32 +513,67 @@
       c.height = im.naturalHeight;
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(im, 0, 0);
-      spriteData[src] = { w: c.width, h: c.height, ctx };
+      spriteData[src] = { w: c.width, h: c.height, img: im, ctx };
     };
     im.src = src;
   });
 
   // Preload room images
-  Object.values(ROOMS).forEach(r => {
-    const im = new Image();
-    im.src = r.src;
-  });
+  Object.values(ROOMS).forEach(r => { const im = new Image(); im.src = r.src; });
 
-  // ── State (independent localStorage keys) ──
-  const lsGet = (k, def) => {
-    const v = localStorage.getItem(k);
-    return v === null ? def : v;
+  // ── Real Recorded Sound Effects ──
+  const SFX = {
+    bark:   new Audio("bark.mp3"),
+    whine:  new Audio("whine.mp3"),
+    pet:    new Audio("pet.mp3"),
+    eat:    new Audio("eat.mp3"),
+    shower: new Audio("shower.mp3"),
+    bubble: new Audio("bubble.mp3"),
   };
+  SFX.shower.loop = true;
+  SFX.shower.volume = 0.55;
+  SFX.bubble.volume = 0.65;
+  SFX.pet.volume = 0.65;
+  SFX.eat.volume = 0.72;
+  SFX.bark.volume = 0.72;
+  SFX.whine.volume = 0.62;
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    Object.values(SFX).forEach(a => {
+      const prevVol = a.volume;
+      a.volume = 0;
+      const p = a.play();
+      if (p && p.then) {
+        p.then(() => { a.pause(); a.currentTime = 0; a.volume = prevVol; })
+         .catch(() => { a.volume = prevVol; });
+      } else {
+        a.pause(); a.currentTime = 0; a.volume = prevVol;
+      }
+    });
+  }
+  function playSFX(key, minGapMs = 0) {
+    const a = SFX[key];
+    if (!a) return;
+    const now = performance.now();
+    if (minGapMs && a._lastPlay && now - a._lastPlay < minGapMs) return;
+    a._lastPlay = now;
+    try {
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  // ── State (localStorage) ──
   const lsNum = (k, def) => {
     const v = localStorage.getItem(k);
     const n = Number(v);
     return v !== null && Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : def;
   };
-
-  let dogName = lsGet("pup_name", "멍멍이");
-  let happy = lsNum("pup_happy", 85);
-  let hunger = lsNum("pup_hunger", 72);
-  let clean = lsNum("pup_clean", 88);
+  let happy = lsNum("bam_happy", 85);
+  let hunger = lsNum("bam_hunger", 72);
+  let clean = lsNum("bam_clean", 88);
 
   let mode = "pet";
   let lastRoom = "living";
@@ -639,50 +581,48 @@
   let isTopView = false;
   let isSleeping = false;
 
-  // Position in % of stage
   let dogX = 50;
-  let dogY = 76;
+  let dogY = 77;
   let targetX = 50;
-  let targetY = 76;
-  let wanderTimer = 3.5;
+  let targetY = 77;
+  let wanderTimer = 4.0;
   let isWalking = false;
 
-  // Motion
-  let squash = 0;
-  let tilt = 0;
-  let hop = 0;
-  let phase = 0;
-  let zzzTimer = 0;
+  // Bath states
+  let wetness = 0; // 0 = dry, 1 = soaked (darker wet fur)
+  let foamAmount = 0;
 
-  // Very rare inner thought timer (28~52 seconds)
+  // Motion & timers
+  let squash = 0, tilt = 0, hop = 0, phase = 0;
+  let zzzTimer = 0;
+  let barkTimer = 14 + Math.random() * 14;
+  let whineTimer = 10 + Math.random() * 8;
   let thoughtTimer = 0;
   let nextThoughtIn = 22 + Math.random() * 24;
 
-  // Pointer & Props
+  // Dragging tools / touch
+  let activeTool = null; // "brush" | "shower" | "shampoo" | null
   let pointerDown = false;
-  let lastPX = 0;
-  let lastPY = 0;
-  let spinAccum = 0;
+  let lastPX = 0, lastPY = 0;
   let furCooldown = 0;
-  let washCooldown = 0;
-  let snackEl = null;
-  let snackTarget = null;
-  let ballEl = null;
-  let ballState = null;
+  let foamCooldown = 0;
+  let waterCooldown = 0;
+  let foodEl = null;
+  let foodTarget = null;
+  let foodKind = null; // "feed" | "snack"
 
-  // Canvas FX (fur strands + white touch ripples & trail)
+  // FX arrays
   const furStrands = [];
+  const waterDrops = [];
   const ripples = [];
   const touchTrail = [];
-
-  // Audio
-  let audioCtx = null;
 
   // DOM refs
   const stage = document.getElementById("stage");
   const roomBg = document.getElementById("roomBg");
+  const roomBadge = document.getElementById("roomBadge");
   const nightTint = document.getElementById("nightTint");
-  const roomChip = document.getElementById("roomChip");
+  const hintLine = document.getElementById("hintLine");
   const thoughtWrap = document.getElementById("thoughtWrap");
   const thoughtText = document.getElementById("thoughtText");
   const dogWrap = document.getElementById("dogWrap");
@@ -690,15 +630,28 @@
   const dogSpriteBox = document.getElementById("dogSpriteBox");
   const dogShadow = document.getElementById("dogShadow");
   const dirtLayer = document.getElementById("dirtLayer");
+  const foamCanvas = document.getElementById("foamCanvas");
+  const foamCtx = foamCanvas.getContext("2d");
   const fxCanvas = document.getElementById("fxCanvas");
   const fxCtx = fxCanvas.getContext("2d");
-  const dogNameLabel = document.getElementById("dogNameLabel");
   const happyBar = document.getElementById("happyBar");
   const hungerBar = document.getElementById("hungerBar");
   const cleanBar = document.getElementById("cleanBar");
+  const happyNum = document.getElementById("happyNum");
+  const hungerNum = document.getElementById("hungerNum");
+  const cleanNum = document.getElementById("cleanNum");
   const topViewBtn = document.getElementById("topViewBtn");
 
-  // Resize FX canvas cleanly with DPR
+  const brushTool = document.getElementById("brushTool");
+  const showerTool = document.getElementById("showerTool");
+  const shampooTool = document.getElementById("shampooTool");
+
+  const TOOL_HOME = {
+    brush:   { el: brushTool,   left: "84%", top: "83%" },
+    shower:  { el: showerTool,  left: "16%", top: "36%" },
+    shampoo: { el: shampooTool, left: "85%", top: "82%" },
+  };
+
   function resizeFX() {
     const r = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -709,86 +662,24 @@
   window.addEventListener("resize", resizeFX);
   resizeFX();
 
-  // ── Audio ──
-  function getAC() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) {
-      try { audioCtx = new AC(); } catch (e) { return null; }
-    }
-    if (audioCtx.state === "suspended") {
-      try { audioCtx.resume(); } catch (e) {}
-    }
-    return audioCtx;
-  }
-
-  function playTone(freq, endFreq, dur, vol = 0.05, type = "sine") {
-    const ac = getAC();
-    if (!ac) return;
-    const now = ac.currentTime;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
-  }
-
-  function sfxFurBrush() {
-    const ac = getAC();
-    if (!ac) return;
-    const len = Math.floor(ac.sampleRate * 0.045);
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    }
-    const src = ac.createBufferSource();
-    src.buffer = buf;
-    const filt = ac.createBiquadFilter();
-    filt.type = "bandpass";
-    filt.frequency.value = 1600 + Math.random() * 600;
-    filt.Q.value = 1.6;
-    const g = ac.createGain();
-    g.gain.value = 0.028;
-    src.connect(filt);
-    filt.connect(g);
-    g.connect(ac.destination);
-    src.start();
-  }
-  function sfxSnack() {
-    playTone(320, 220, 0.06, 0.05, "square");
-    setTimeout(() => playTone(380, 250, 0.06, 0.05, "square"), 90);
-    setTimeout(() => playTone(440, 290, 0.07, 0.05, "square"), 180);
-  }
-  function sfxBubble() { playTone(720 + Math.random() * 320, 1250, 0.08, 0.035, "sine"); }
-  function sfxBall() { playTone(260, 140, 0.08, 0.055, "sine"); }
-
-  // ── UI Updates ──
   function saveStats() {
-    localStorage.setItem("pup_happy", String(Math.round(happy)));
-    localStorage.setItem("pup_hunger", String(Math.round(hunger)));
-    localStorage.setItem("pup_clean", String(Math.round(clean)));
+    localStorage.setItem("bam_happy", String(Math.round(happy)));
+    localStorage.setItem("bam_hunger", String(Math.round(hunger)));
+    localStorage.setItem("bam_clean", String(Math.round(clean)));
   }
 
   function renderStats() {
-    dogNameLabel.textContent = dogName;
-    happyBar.style.width = `${Math.round(happy)}%`;
-    hungerBar.style.width = `${Math.round(hunger)}%`;
-    cleanBar.style.width = `${Math.round(clean)}%`;
+    const h = Math.round(happy), hu = Math.round(hunger), cl = Math.round(clean);
+    happyBar.style.width = `${h}%`; happyNum.textContent = h;
+    hungerBar.style.width = `${hu}%`; hungerNum.textContent = hu;
+    cleanBar.style.width = `${cl}%`; cleanNum.textContent = cl;
     renderDirt();
   }
 
   function renderDirt() {
     dirtLayer.innerHTML = "";
     const count = clean < 45 ? 5 : clean < 70 ? 2 : 0;
-    const spots = [[38, 44], [62, 48], [46, 66], [58, 62], [34, 58]];
+    const spots = [[38,44],[62,48],[46,66],[58,62],[34,58]];
     for (let i = 0; i < count; i++) {
       const d = document.createElement("div");
       d.className = "dirt-dot";
@@ -800,21 +691,20 @@
 
   function setRoom(roomKey) {
     lastRoom = roomKey;
-    const r = ROOMS[roomKey];
-    if (roomBg.getAttribute("src") !== r.src) {
-      roomBg.setAttribute("src", r.src);
-    }
-    const sleepingNow = roomKey === "bedroom" && mode === "sleep";
-    isSleeping = sleepingNow;
-    roomBg.classList.toggle("sleeping", sleepingNow);
-    nightTint.classList.toggle("show", sleepingNow);
-    updateChip();
-  }
+    roomBg.setAttribute("src", ROOMS[roomKey].src);
+    roomBadge.textContent = ROOMS[roomKey].label;
+    isSleeping = roomKey === "bedroom" && mode === "sleep";
+    roomBg.classList.toggle("sleeping", isSleeping);
+    nightTint.classList.toggle("show", isSleeping);
 
-  function updateChip() {
-    const rLabel = ROOMS[lastRoom].label;
-    const aLabel = isTopView ? "위" : ANGLES[angleIdx].label;
-    roomChip.textContent = `${rLabel} · ${aLabel}`;
+    // Show room-appropriate tools
+    brushTool.classList.toggle("visible", roomKey === "living");
+    showerTool.classList.toggle("visible", roomKey === "bathroom");
+    shampooTool.classList.toggle("visible", roomKey === "bathroom");
+
+    if (roomKey !== "bathroom") {
+      try { SFX.shower.pause(); SFX.shower.currentTime = 0; } catch (e) {}
+    }
   }
 
   function applyAngle() {
@@ -826,224 +716,312 @@
       if (dogImg.getAttribute("src") !== a.src) dogImg.setAttribute("src", a.src);
       topViewBtn.classList.remove("active");
     }
-    updateChip();
+    // Keep foam clear when changing angle so misplaced foam doesn't float off-face
+    if (foamAmount > 0 && angleIdx !== 0) {
+      clearFoam();
+    }
   }
 
-  // Only rare inner monologue: 배고파 / 간식 먹고 싶어 / 심심해
+  function clearFoam() {
+    foamCtx.clearRect(0, 0, foamCanvas.width, foamCanvas.height);
+    foamAmount = 0;
+  }
+
   function maybeShowThought() {
     if (isSleeping) return;
     let pool = [];
-    if (hunger < 45) {
-      pool = ["배고파", "배고파", "간식 먹고 싶어"];
-    } else if (hunger < 70) {
-      pool = ["간식 먹고 싶어", "배고파", "심심해"];
-    } else {
-      pool = ["심심해", "심심해", "간식 먹고 싶어"];
-    }
-    const line = pool[Math.floor(Math.random() * pool.length)];
-    thoughtText.textContent = line;
+    if (hunger < 45) pool = ["배고파", "배고파", "간식 먹고 싶어"];
+    else if (hunger < 70) pool = ["간식 먹고 싶어", "배고파", "심심해"];
+    else pool = ["심심해", "심심해", "간식 먹고 싶어"];
+    thoughtText.textContent = pool[Math.floor(Math.random() * pool.length)];
     thoughtWrap.classList.add("show");
     thoughtTimer = 2.8;
     nextThoughtIn = 28 + Math.random() * 24;
   }
 
-  function spawnDomParticle(emoji, xPx, yPx) {
+  function spawnDomParticle(text, xPx, yPx) {
     const el = document.createElement("div");
     el.className = "particle";
-    el.textContent = emoji;
+    el.textContent = text;
     el.style.left = xPx + "px";
     el.style.top = yPx + "px";
-    el.style.setProperty("--dx", `${(Math.random() - 0.5) * 38}px`);
+    el.style.setProperty("--dx", `${(Math.random() - 0.5) * 32}px`);
     stage.appendChild(el);
-    setTimeout(() => el.remove(), 1020);
+    setTimeout(() => el.remove(), 1220);
   }
 
-  // ── Sample exact dog pixel RGB at pointer position ──
+  // ── Sample exact dog pixel RGB for matching fur strands ──
   function sampleDogColor(clientX, clientY) {
     const r = dogImg.getBoundingClientRect();
     if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
     const src = isTopView ? "top.png" : ANGLES[angleIdx].src;
     const buf = spriteData[src];
     if (!buf) return { r: 196, g: 158, b: 120 };
-
     let u = (clientX - r.left) / r.width;
     let v = (clientY - r.top) / r.height;
     if (!isTopView && ANGLES[angleIdx].flip) u = 1 - u;
-
     const px = Math.max(0, Math.min(buf.w - 1, Math.floor(u * buf.w)));
     const py = Math.max(0, Math.min(buf.h - 1, Math.floor(v * buf.h)));
-
-    // Small 3x3 average for clean fur tone, skip transparent
     const d = buf.ctx.getImageData(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3).data;
     let rs = 0, gs = 0, bs = 0, cnt = 0;
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 60) {
-        rs += d[i];
-        gs += d[i + 1];
-        bs += d[i + 2];
-        cnt++;
-      }
+      if (d[i + 3] > 60) { rs += d[i]; gs += d[i + 1]; bs += d[i + 2]; cnt++; }
     }
     if (cnt === 0) return null;
     const avg = { r: Math.round(rs / cnt), g: Math.round(gs / cnt), b: Math.round(bs / cnt) };
-    // Avoid pure black nose/eyes looking like stray black scratches; soften slightly if super dark
     const lum = 0.299 * avg.r + 0.587 * avg.g + 0.114 * avg.b;
-    if (lum < 45) return null;
+    if (lum < 42) return null;
     return avg;
   }
 
   function spawnFurStrands(x, y, dx, dy, color) {
-    const count = 4 + Math.floor(Math.random() * 4); // 4~7 strands
+    const count = 4 + Math.floor(Math.random() * 4);
     const speed = Math.hypot(dx, dy);
     const baseAngle = speed > 1 ? Math.atan2(dy, dx) : -Math.PI / 2;
-
     for (let i = 0; i < count; i++) {
-      const spread = (Math.random() - 0.5) * 1.4;
-      const spd = 28 + Math.random() * 58;
+      const spread = (Math.random() - 0.5) * 1.45;
+      const spd = 24 + Math.random() * 52;
       const tone = (Math.random() - 0.5) * 26;
       const rr = Math.max(0, Math.min(255, Math.round(color.r + tone)));
       const gg = Math.max(0, Math.min(255, Math.round(color.g + tone)));
       const bb = Math.max(0, Math.min(255, Math.round(color.b + tone)));
       furStrands.push({
-        x: x + (Math.random() - 0.5) * 18,
-        y: y + (Math.random() - 0.5) * 18,
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 14,
         vx: Math.cos(baseAngle + spread) * spd,
-        vy: Math.sin(baseAngle + spread) * spd - 22 - Math.random() * 28,
-        len: 9 + Math.random() * 9,
+        vy: Math.sin(baseAngle + spread) * spd - 20 - Math.random() * 24,
+        len: 8 + Math.random() * 8,
         ang: Math.random() * Math.PI * 2,
-        vang: (Math.random() - 0.5) * 5.2,
-        curve: (Math.random() - 0.5) * 8,
+        vang: (Math.random() - 0.5) * 5.0,
+        curve: (Math.random() - 0.5) * 7,
         life: 0,
-        maxLife: 0.72 + Math.random() * 0.48,
+        maxLife: 0.72 + Math.random() * 0.44,
         color: `rgb(${rr},${gg},${bb})`,
       });
     }
   }
 
-  function addWhiteRipple(x, y, maxR = 26) {
-    ripples.push({ x, y, r: 4, maxR, life: 0, maxLife: 0.42 });
+  // Paint opaque white shampoo foam on dog body, NEVER covering eyes or nose
+  function paintFoamAt(clientX, clientY) {
+    const r = dogImg.getBoundingClientRect();
+    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
+    const u = (clientX - r.left) / r.width;
+    const v = (clientY - r.top) / r.height;
+    const src = isTopView ? "top.png" : ANGLES[angleIdx].src;
+    const buf = spriteData[src];
+    if (!buf) return false;
+
+    const sampleU = (!isTopView && ANGLES[angleIdx].flip) ? 1 - u : u;
+    const alpha = buf.ctx.getImageData(
+      Math.max(0, Math.min(buf.w - 1, Math.floor(sampleU * buf.w))),
+      Math.max(0, Math.min(buf.h - 1, Math.floor(v * buf.h))),
+      1, 1
+    ).data[3];
+    if (alpha < 100) return false;
+
+    const fw = foamCanvas.width, fh = foamCanvas.height;
+    const cx = u * fw, cy = v * fh;
+
+    // Draw opaque fluffy white soap clusters
+    foamCtx.save();
+    for (let i = 0; i < 4; i++) {
+      const ox = cx + (Math.random() - 0.5) * 24;
+      const oy = cy + (Math.random() - 0.5) * 20;
+      const rad = 8 + Math.random() * 11;
+      foamCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      foamCtx.beginPath();
+      foamCtx.arc(ox, oy, rad, 0, Math.PI * 2);
+      foamCtx.fill();
+      foamCtx.strokeStyle = "rgba(225, 236, 244, 0.8)";
+      foamCtx.lineWidth = 1.2;
+      foamCtx.stroke();
+    }
+
+    // Clip strictly to the dog silhouette
+    foamCtx.globalCompositeOperation = "destination-in";
+    if (!isTopView && ANGLES[angleIdx].flip) {
+      foamCtx.translate(fw, 0);
+      foamCtx.scale(-1, 1);
+    }
+    foamCtx.drawImage(buf.img, 0, 0, fw, fh);
+    foamCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+    // Strictly punch out eyes & nose on front view
+    if (!isTopView && angleIdx === 0) {
+      foamCtx.globalCompositeOperation = "destination-out";
+      FACE_MASKS.forEach(m => {
+        foamCtx.fillStyle = "#000";
+        foamCtx.beginPath();
+        foamCtx.arc(m.cx * fw, m.cy * fh, m.r * fw, 0, Math.PI * 2);
+        foamCtx.fill();
+      });
+    }
+    foamCtx.restore();
+
+    foamAmount = Math.min(1, foamAmount + 0.045);
+    return true;
   }
 
+  function rinseFoam(amount) {
+    if (foamAmount <= 0) return;
+    foamCtx.save();
+    foamCtx.globalCompositeOperation = "destination-out";
+    foamCtx.fillStyle = `rgba(0,0,0,${amount})`;
+    foamCtx.fillRect(0, 0, foamCanvas.width, foamCanvas.height);
+    foamCtx.restore();
+    foamAmount = Math.max(0, foamAmount - amount * 0.9);
+    if (foamAmount < 0.03) clearFoam();
+  }
+
+  function addWhiteRipple(x, y, maxR = 24) {
+    ripples.push({ x, y, r: 4, maxR, life: 0, maxLife: 0.4 });
+  }
   function addWhiteTrail(x, y) {
-    touchTrail.push({ x, y, life: 0, maxLife: 0.24 });
-    if (touchTrail.length > 26) touchTrail.shift();
+    touchTrail.push({ x, y, life: 0, maxLife: 0.22 });
+    if (touchTrail.length > 22) touchTrail.shift();
   }
 
-  // ── Buttons ──
+  // ── Angle buttons ──
   document.getElementById("rotLeftBtn").addEventListener("click", () => {
+    unlockAudio();
     isTopView = false;
     angleIdx = (angleIdx + 1) % ANGLES.length;
     applyAngle();
     squash = 0.07;
-    playTone(460, 520, 0.04, 0.025);
   });
   document.getElementById("rotRightBtn").addEventListener("click", () => {
+    unlockAudio();
     isTopView = false;
     angleIdx = (angleIdx + ANGLES.length - 1) % ANGLES.length;
     applyAngle();
     squash = 0.07;
-    playTone(520, 460, 0.04, 0.025);
   });
   topViewBtn.addEventListener("click", () => {
+    unlockAudio();
     isTopView = !isTopView;
     applyAngle();
-    squash = 0.09;
-    hop = 8;
-    playTone(isTopView ? 620 : 500, isTopView ? 740 : 440, 0.06, 0.03);
+    squash = 0.08;
+    hop = 6;
   });
 
-  // ── Dock Mode Switch (changes room automatically!) ──
-  document.querySelectorAll(".dock-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.mode;
-      mode = next;
-      document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b === btn));
-
-      // Clear props when leaving their mode
-      if (next !== "snack" && snackEl) { snackEl.remove(); snackEl = null; snackTarget = null; }
-      if (next !== "ball" && ballEl) { ballEl.remove(); ballEl = null; ballState = null; }
-
-      if (next === "snack") {
-        setRoom("kitchen");
-        dogX = 50; dogY = 79; targetX = 50; targetY = 79;
-        isTopView = false; angleIdx = 0; applyAngle();
-      } else if (next === "wash") {
-        setRoom("bathroom");
-        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
-        isTopView = false; angleIdx = 0; applyAngle();
-      } else if (next === "sleep") {
-        setRoom("bedroom");
-        dogX = 48; dogY = 76; targetX = 48; targetY = 76;
-        isTopView = false; angleIdx = 1; applyAngle();
-      } else if (next === "ball") {
-        setRoom("living");
-      } else if (next === "pet" || next === "spin") {
-        setRoom("living");
-      }
-      playTone(540, 620, 0.05, 0.025);
-    });
-  });
-
-  // ── Name Modal ──
-  const nameModal = document.getElementById("nameModal");
-  const nameInput = document.getElementById("nameInput");
-  document.getElementById("nameBtn").addEventListener("click", () => {
-    nameInput.value = dogName;
-    nameModal.classList.add("open");
-    setTimeout(() => nameInput.focus(), 50);
-  });
-  document.getElementById("nameCancelBtn").addEventListener("click", () => {
-    nameModal.classList.remove("open");
-  });
-  document.getElementById("nameSaveBtn").addEventListener("click", () => {
-    const val = nameInput.value.trim();
-    if (val) {
-      dogName = val;
-      localStorage.setItem("pup_name", dogName);
-      renderStats();
-      hop = 14;
-    }
-    nameModal.classList.remove("open");
-  });
-  nameModal.addEventListener("click", e => {
-    if (e.target === nameModal) nameModal.classList.remove("open");
-  });
-
-  // ── Snack & Ball ──
-  function dropSnack(xPct, yPct) {
-    if (snackEl) snackEl.remove();
-    const cx = Math.max(18, Math.min(82, xPct));
-    const cy = Math.max(62, Math.min(88, yPct));
-    snackEl = document.createElement("div");
-    snackEl.className = "prop";
-    snackEl.textContent = Math.random() < 0.5 ? "🦴" : "🍖";
-    snackEl.style.left = cx + "%";
-    snackEl.style.top = cy + "%";
-    stage.appendChild(snackEl);
-    snackTarget = { x: cx, y: cy };
+  // ── Food / Treat placement ──
+  function clearFood() {
+    if (foodEl) { foodEl.remove(); foodEl = null; foodTarget = null; foodKind = null; }
+  }
+  function placeFood(kind, xPct, yPct) {
+    clearFood();
+    foodKind = kind;
+    const isBowl = kind === "feed";
+    const cx = Math.max(20, Math.min(80, xPct));
+    const cy = Math.max(66, Math.min(88, yPct));
+    foodEl = document.createElement("div");
+    foodEl.className = "food-prop";
+    foodEl.style.width = isBowl ? "76px" : "60px";
+    foodEl.style.height = isBowl ? "74px" : "54px";
+    foodEl.style.left = cx + "%";
+    foodEl.style.top = cy + "%";
+    const img = document.createElement("img");
+    img.src = isBowl ? "food_bowl.png" : "bone_treat.png";
+    img.draggable = false;
+    foodEl.appendChild(img);
+    stage.appendChild(foodEl);
+    foodTarget = { x: cx, y: cy };
     targetX = cx;
     targetY = cy;
     isTopView = false;
   }
 
-  function throwBall(xPct, yPct) {
-    if (ballEl) ballEl.remove();
-    const cx = Math.max(16, Math.min(84, xPct));
-    const cy = Math.max(58, Math.min(87, yPct));
-    ballEl = document.createElement("div");
-    ballEl.className = "prop toy-ball";
-    ballEl.style.left = cx + "%";
-    ballEl.style.top = "38%";
-    stage.appendChild(ballEl);
-    ballState = { x: cx, y: 38, vy: 0, groundY: cy, fetching: false, bounced: 0 };
-    isTopView = false;
-    sfxBall();
+  // ── Mode buttons ──
+  document.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      unlockAudio();
+      const next = btn.dataset.mode;
+      mode = next;
+      document.querySelectorAll(".actions button").forEach(b => b.classList.toggle("active", b === btn));
+      clearFood();
+
+      if (next === "pet") {
+        setRoom("living");
+        hintLine.textContent = "빗이나 손가락으로 밤톨이를 문질러 줘";
+        playSFX("bark", 1200);
+      } else if (next === "feed") {
+        setRoom("kitchen");
+        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
+        isTopView = false; angleIdx = 0; applyAngle();
+        placeFood("feed", 50, 86);
+        hintLine.textContent = "바닥을 눌러 밥그릇을 옮길 수도 있어";
+      } else if (next === "snack") {
+        setRoom("kitchen");
+        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
+        isTopView = false; angleIdx = 0; applyAngle();
+        hintLine.textContent = "부엌 바닥을 눌러 뼈다귀 간식을 줘";
+      } else if (next === "wash") {
+        setRoom("bathroom");
+        dogX = 50; dogY = 78; targetX = 50; targetY = 78;
+        isTopView = false; angleIdx = 0; applyAngle();
+        hintLine.textContent = "샤워기로 적시고 샴푸로 거품 낸 뒤 다시 헹궈 줘";
+      } else if (next === "sleep") {
+        setRoom("bedroom");
+        dogX = 48; dogY = 76; targetX = 48; targetY = 76;
+        isTopView = false; angleIdx = 1; applyAngle();
+        hintLine.textContent = "조용히 재우는 중…";
+      }
+    });
+  });
+
+  // ── Draggable Tools ──
+  function bindTool(toolName, el) {
+    el.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      unlockAudio();
+      activeTool = toolName;
+      pointerDown = true;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+      el.classList.add("dragging");
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      moveToolTo(el, e.clientX, e.clientY);
+      if (toolName === "shower") {
+        try { SFX.shower.play().catch(() => {}); } catch (err) {}
+      }
+    });
+    el.addEventListener("pointermove", e => {
+      if (activeTool !== toolName) return;
+      e.stopPropagation();
+      handleMove(e.clientX, e.clientY);
+      moveToolTo(el, e.clientX, e.clientY);
+    });
+    const endDrag = () => {
+      if (activeTool !== toolName) return;
+      el.classList.remove("dragging");
+      const home = TOOL_HOME[toolName];
+      el.style.left = home.left;
+      el.style.top = home.top;
+      if (toolName === "shower") {
+        try { SFX.shower.pause(); SFX.shower.currentTime = 0; } catch (err) {}
+      }
+      activeTool = null;
+      pointerDown = false;
+    };
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+  }
+  bindTool("brush", brushTool);
+  bindTool("shower", showerTool);
+  bindTool("shampoo", shampooTool);
+
+  function moveToolTo(el, clientX, clientY) {
+    const sr = stage.getBoundingClientRect();
+    const xPct = Math.max(8, Math.min(92, ((clientX - sr.left) / sr.width) * 100));
+    const yPct = Math.max(10, Math.min(92, ((clientY - sr.top) / sr.height) * 100));
+    el.style.left = xPct + "%";
+    el.style.top = yPct + "%";
   }
 
-  // ── Pointer Interactions (White touch indicator + Fur shedding!) ──
+  // ── Stage pointer events (white indicator + direct petting + food placement) ──
   stage.addEventListener("pointerdown", e => {
-    if (e.target.closest(".angle-bar")) return;
-    getAC();
+    if (e.target.closest(".angle-bar") || e.target.closest(".tool")) return;
+    unlockAudio();
     pointerDown = true;
     lastPX = e.clientX;
     lastPY = e.clientY;
@@ -1051,105 +1029,70 @@
     const lx = e.clientX - sr.left;
     const ly = e.clientY - sr.top;
 
-    // White touch indicator
-    addWhiteRipple(lx, ly, 28);
+    addWhiteRipple(lx, ly, 24);
     addWhiteTrail(lx, ly);
 
-    const xPct = (lx / sr.width) * 100;
-    const yPct = (ly / sr.height) * 100;
-
+    if (mode === "feed") {
+      placeFood("feed", (lx / sr.width) * 100, (ly / sr.height) * 100);
+      return;
+    }
     if (mode === "snack") {
-      dropSnack(xPct, yPct);
-      return;
-    }
-    if (mode === "ball") {
-      throwBall(xPct, yPct);
-      return;
-    }
-    if (mode === "sleep") {
-      // Gently waking / petting in bedroom
-      const col = sampleDogColor(e.clientX, e.clientY);
-      if (col) {
-        spawnFurStrands(lx, ly, 0, -1, col);
-        squash = 0.08;
-        sfxFurBrush();
-      }
+      placeFood("snack", (lx / sr.width) * 100, (ly / sr.height) * 100);
       return;
     }
 
     const col = sampleDogColor(e.clientX, e.clientY);
-    if (col) {
-      if (mode === "pet") {
-        spawnFurStrands(lx, ly, 0, -1, col);
-        squash = 0.1;
-        sfxFurBrush();
-      } else if (mode === "wash") {
-        spawnDomParticle("🫧", lx, ly);
-        sfxBubble();
-      }
+    if (col && (mode === "pet" || mode === "sleep")) {
+      spawnFurStrands(lx, ly, 0, -1, col);
+      squash = 0.09;
+      playSFX("pet", 260);
+      if (mode === "pet" && Math.random() < 0.35) playSFX("bark", 1800);
     }
   });
 
-  stage.addEventListener("pointermove", e => {
-    if (!pointerDown) return;
-    const dx = e.clientX - lastPX;
-    const dy = e.clientY - lastPY;
-    lastPX = e.clientX;
-    lastPY = e.clientY;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 2) return;
-
+  function handleMove(clientX, clientY) {
+    const dx = clientX - lastPX;
+    const dy = clientY - lastPY;
+    lastPX = clientX;
+    lastPY = clientY;
     const sr = stage.getBoundingClientRect();
-    const lx = e.clientX - sr.left;
-    const ly = e.clientY - sr.top;
+    const lx = clientX - sr.left;
+    const ly = clientY - sr.top;
 
-    // White touch trail always visible so user sees where they touch
     addWhiteTrail(lx, ly);
 
-    if (mode === "spin") {
-      isTopView = false;
-      spinAccum += dx;
-      if (Math.abs(spinAccum) > 34) {
-        if (spinAccum > 0) angleIdx = (angleIdx + ANGLES.length - 1) % ANGLES.length;
-        else angleIdx = (angleIdx + 1) % ANGLES.length;
-        spinAccum = 0;
-        applyAngle();
-        playTone(500, 560, 0.035, 0.02);
-      }
-      return;
-    }
-
-    const col = sampleDogColor(e.clientX, e.clientY);
-    if (!col) return;
-
-    if (mode === "pet" || mode === "sleep") {
-      tilt = Math.max(-8, Math.min(8, dx * 0.45));
-      squash = Math.min(0.14, squash + 0.03);
+    if (activeTool === "brush" || (!activeTool && (mode === "pet" || mode === "sleep"))) {
+      const col = sampleDogColor(clientX, clientY);
+      if (!col) return;
+      tilt = Math.max(-7, Math.min(7, dx * 0.4));
+      squash = Math.min(0.13, squash + 0.025);
       if (furCooldown <= 0) {
         furCooldown = 0.075;
         spawnFurStrands(lx, ly, dx, dy, col);
         happy = Math.min(100, happy + 1.0);
-        saveStats();
-        renderStats();
-        if (Math.random() < 0.45) sfxFurBrush();
+        saveStats(); renderStats();
+        playSFX("pet", 320);
       }
-    } else if (mode === "wash") {
-      squash = Math.min(0.12, squash + 0.025);
-      if (washCooldown <= 0) {
-        washCooldown = 0.11;
-        clean = Math.min(100, clean + 3.0);
-        happy = Math.min(100, happy + 0.4);
-        saveStats();
-        renderStats();
-        spawnDomParticle("🫧", lx, ly);
-        sfxBubble();
+    } else if (activeTool === "shampoo") {
+      if (foamCooldown <= 0) {
+        if (paintFoamAt(clientX, clientY)) {
+          foamCooldown = 0.055;
+          squash = Math.min(0.1, squash + 0.02);
+          clean = Math.min(100, clean + 1.2);
+          saveStats(); renderStats();
+          playSFX("bubble", 420);
+        }
       }
     }
+  }
+
+  stage.addEventListener("pointermove", e => {
+    if (!pointerDown || activeTool) return;
+    handleMove(e.clientX, e.clientY);
   });
 
   window.addEventListener("pointerup", () => {
     pointerDown = false;
-    spinAccum = 0;
   });
 
   // ── Main Loop ──
@@ -1160,24 +1103,50 @@
     phase += dt;
 
     if (furCooldown > 0) furCooldown -= dt;
-    if (washCooldown > 0) washCooldown -= dt;
+    if (foamCooldown > 0) foamCooldown -= dt;
+    if (waterCooldown > 0) waterCooldown -= dt;
 
-    // Gentle stat decay
-    hunger = Math.max(8, hunger - dt * 0.05);
-    clean = Math.max(12, clean - dt * 0.025);
+    // Gentle stat decay & drying
+    hunger = Math.max(8, hunger - dt * 0.06);
+    clean = Math.max(10, clean - dt * 0.03);
+    if (activeTool !== "shower" && wetness > 0) {
+      wetness = Math.max(0, wetness - dt * 0.035);
+    }
+
     if (isSleeping) {
       happy = Math.min(100, happy + dt * 0.35);
       zzzTimer -= dt;
       if (zzzTimer <= 0) {
         zzzTimer = 1.9;
         const sr = stage.getBoundingClientRect();
-        spawnDomParticle("z", sr.width * (dogX / 100) + 32, sr.height * (dogY / 100) - 130);
+        spawnDomParticle("z", sr.width * (dogX / 100) + 28, sr.height * (dogY / 100) - 108);
       }
     } else {
-      happy = Math.max(12, happy - dt * 0.028);
+      happy = Math.max(12, happy - dt * 0.03);
     }
 
-    // Rare inner thoughts
+    // Occasional bark (real single bark) during free time
+    if (!isSleeping) {
+      barkTimer -= dt;
+      if (barkTimer <= 0) {
+        barkTimer = 26 + Math.random() * 26;
+        if (Math.random() < 0.65) {
+          playSFX("bark", 2000);
+          hop = 9;
+        }
+      }
+    }
+
+    // Whine ONLY when hungry (<45) or dirty (<45)
+    if (!isSleeping && (hunger < 45 || clean < 45)) {
+      whineTimer -= dt;
+      if (whineTimer <= 0) {
+        whineTimer = 18 + Math.random() * 14;
+        playSFX("whine", 2000);
+      }
+    }
+
+    // Rare inner monologue
     if (thoughtTimer > 0) {
       thoughtTimer -= dt;
       if (thoughtTimer <= 0) thoughtWrap.classList.remove("show");
@@ -1186,33 +1155,41 @@
       if (nextThoughtIn <= 0) maybeShowThought();
     }
 
-    // Ball physics
-    if (ballState && ballEl) {
-      if (!ballState.fetching) {
-        ballState.vy += 120 * dt;
-        ballState.y += ballState.vy * dt;
-        if (ballState.y >= ballState.groundY) {
-          ballState.y = ballState.groundY;
-          if (ballState.bounced < 2) {
-            ballState.vy = -Math.abs(ballState.vy) * 0.45;
-            ballState.bounced++;
-            sfxBall();
-          } else {
-            ballState.fetching = true;
-            targetX = ballState.x;
-            targetY = ballState.groundY;
-          }
-        }
-        ballEl.style.left = ballState.x + "%";
-        ballEl.style.top = ballState.y + "%";
+    // Shower stream & wetting fur + rinsing foam
+    const sr = stage.getBoundingClientRect();
+    if (activeTool === "shower") {
+      const shR = showerTool.getBoundingClientRect();
+      const headX = shR.left - sr.left + shR.width * 0.80;
+      const headY = shR.top - sr.top + shR.height * 0.42;
+
+      for (let i = 0; i < 4; i++) {
+        waterDrops.push({
+          x: headX + (Math.random() - 0.5) * 16,
+          y: headY + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 28,
+          vy: 190 + Math.random() * 90,
+          life: 0,
+          maxLife: 0.65 + Math.random() * 0.25,
+        });
+      }
+
+      // Check if water stream hits Bamtol
+      const dR = dogImg.getBoundingClientRect();
+      const dropLeft = headX + sr.left - 18;
+      const dropRight = headX + sr.left + 18;
+      if (dropRight >= dR.left && dropLeft <= dR.right && (headY + sr.top) < dR.bottom) {
+        wetness = Math.min(1, wetness + dt * 0.48);
+        rinseFoam(dt * 0.85);
+        clean = Math.min(100, clean + dt * 11);
+        saveStats(); renderStats();
       }
     }
 
     // Autonomous walking
     const dist = Math.hypot(targetX - dogX, targetY - dogY);
-    if (dist > 1.2 && !isTopView && mode !== "spin" && !isSleeping) {
+    if (dist > 1.2 && !isTopView && !isSleeping && activeTool === null) {
       isWalking = true;
-      const speed = snackTarget || (ballState && ballState.fetching) ? 26 : 11;
+      const speed = foodTarget ? 28 : 11;
       const vx = ((targetX - dogX) / dist) * speed * dt;
       const vy = ((targetY - dogY) / dist) * speed * dt;
       dogX += vx;
@@ -1223,33 +1200,27 @@
     } else {
       if (isWalking) {
         isWalking = false;
-        if (snackTarget && snackEl) {
-          snackEl.remove(); snackEl = null; snackTarget = null;
-          hunger = Math.min(100, hunger + 24);
-          happy = Math.min(100, happy + 8);
+        if (foodTarget && foodEl) {
+          const isBowl = foodKind === "feed";
+          clearFood();
+          hunger = Math.min(100, hunger + (isBowl ? 26 : 16));
+          happy = Math.min(100, happy + (isBowl ? 6 : 12));
           saveStats(); renderStats();
           angleIdx = 0; applyAngle();
-          hop = 14;
-          sfxSnack();
-        } else if (ballState && ballState.fetching && ballEl) {
-          ballEl.remove(); ballEl = null; ballState = null;
-          happy = Math.min(100, happy + 14);
-          hunger = Math.max(8, hunger - 4);
-          saveStats(); renderStats();
-          angleIdx = 0; applyAngle();
-          hop = 22;
+          hop = 12;
+          playSFX("eat", 300);
         }
       }
-      if (mode === "pet" && !isTopView && !pointerDown && !isSleeping) {
+      if (mode === "pet" && !isTopView && !pointerDown && !isSleeping && activeTool === null) {
         wanderTimer -= dt;
         if (wanderTimer <= 0) {
-          wanderTimer = 4.2 + Math.random() * 4.0;
+          wanderTimer = 4.5 + Math.random() * 4.5;
           if (Math.random() < 0.45) {
             targetX = dogX; targetY = dogY;
             angleIdx = 0; applyAngle();
           } else {
-            targetX = 28 + Math.random() * 44;
-            targetY = 69 + Math.random() * 14;
+            targetX = 32 + Math.random() * 36;
+            targetY = 72 + Math.random() * 12;
           }
         }
       }
@@ -1261,31 +1232,50 @@
     hop *= Math.pow(0.015, dt);
 
     const breatheRate = isSleeping ? 1.5 : 2.8;
-    const breatheAmp = isSleeping ? 0.03 : 0.02;
+    const breatheAmp = isSleeping ? 0.032 : 0.022;
     const breathe = Math.sin(phase * breatheRate) * breatheAmp;
-    const walkBob = isWalking ? Math.abs(Math.sin(phase * 13)) * 9 : 0;
+    const walkBob = isWalking ? Math.abs(Math.sin(phase * 13)) * 8 : 0;
     const walkTilt = isWalking ? Math.sin(phase * 13) * 3.0 : 0;
-
-    const sx = 1 + squash - breathe * 0.55;
-    const sy = 1 - squash + breathe;
 
     dogWrap.style.left = dogX + "%";
     dogWrap.style.top = dogY + "%";
-    dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${sx}, ${sy})`;
+    dogSpriteBox.style.transform = `translateY(${-(hop + walkBob)}px) rotate(${tilt + walkTilt}deg) scale(${1 + squash - breathe * 0.55}, ${1 - squash + breathe})`;
     dogImg.style.transform = (!isTopView && ANGLES[angleIdx].flip) ? "scaleX(-1)" : "scaleX(1)";
 
-    const shadowScale = Math.max(0.76, 1 - (hop + walkBob) / 110);
+    // Wet fur darkening effect
+    const bri = 1 - wetness * 0.24;
+    const sat = 1 + wetness * 0.16;
+    const con = 1 + wetness * 0.08;
+    dogImg.style.filter = `drop-shadow(0 4px 7px rgba(84, 57, 36, 0.16)) brightness(${bri.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
+
+    const shadowScale = Math.max(0.76, 1 - (hop + walkBob) / 100);
     dogShadow.style.transform = `translateX(-50%) scale(${shadowScale})`;
 
-    // Thought bubble follows dog head
-    const sr = stage.getBoundingClientRect();
+    // Thought bubble above head
     thoughtWrap.style.left = (sr.width * (dogX / 100)) + "px";
-    thoughtWrap.style.top = (sr.height * (dogY / 100) - Math.min(206, sr.height * 0.30)) + "px";
+    thoughtWrap.style.top = (sr.height * (dogY / 100) - 148) + "px";
 
-    // Draw FX Canvas (fur strands + white touch ripples & trail)
+    // Draw FX Canvas
     fxCtx.clearRect(0, 0, sr.width, sr.height);
 
-    // 1. White touch trail
+    // Water drops
+    for (let i = waterDrops.length - 1; i >= 0; i--) {
+      const w = waterDrops[i];
+      w.life += dt;
+      if (w.life >= w.maxLife || w.y > sr.height) { waterDrops.splice(i, 1); continue; }
+      w.x += w.vx * dt;
+      w.y += w.vy * dt;
+      const a = 0.72 * (1 - w.life / w.maxLife);
+      fxCtx.strokeStyle = `rgba(176, 224, 248, ${a.toFixed(3)})`;
+      fxCtx.lineWidth = 2.1;
+      fxCtx.lineCap = "round";
+      fxCtx.beginPath();
+      fxCtx.moveTo(w.x, w.y);
+      fxCtx.lineTo(w.x - w.vx * 0.03, w.y - 10);
+      fxCtx.stroke();
+    }
+
+    // White touch trail
     for (let i = touchTrail.length - 1; i >= 0; i--) {
       const t = touchTrail[i];
       t.life += dt;
@@ -1293,11 +1283,11 @@
       const a = 1 - t.life / t.maxLife;
       fxCtx.fillStyle = `rgba(255, 255, 255, ${(a * 0.85).toFixed(3)})`;
       fxCtx.beginPath();
-      fxCtx.arc(t.x, t.y, 4 + a * 4, 0, Math.PI * 2);
+      fxCtx.arc(t.x, t.y, 3.5 + a * 3.5, 0, Math.PI * 2);
       fxCtx.fill();
     }
 
-    // 2. White ripples
+    // White ripples
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
       rp.life += dt;
@@ -1306,34 +1296,29 @@
       const rNow = rp.r + (rp.maxR - rp.r) * p;
       const a = (1 - p) * 0.9;
       fxCtx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
-      fxCtx.lineWidth = 2.5 * (1 - p * 0.5);
+      fxCtx.lineWidth = 2.3 * (1 - p * 0.5);
       fxCtx.beginPath();
       fxCtx.arc(rp.x, rp.y, rNow, 0, Math.PI * 2);
       fxCtx.stroke();
-      fxCtx.fillStyle = `rgba(255, 255, 255, ${(a * 0.45).toFixed(3)})`;
-      fxCtx.beginPath();
-      fxCtx.arc(rp.x, rp.y, 4 * (1 - p), 0, Math.PI * 2);
-      fxCtx.fill();
     }
 
-    // 3. Matching-color curved fur strands
+    // Matching-color fur strands
     for (let i = furStrands.length - 1; i >= 0; i--) {
       const f = furStrands[i];
       f.life += dt;
       if (f.life >= f.maxLife) { furStrands.splice(i, 1); continue; }
-      f.vy += 105 * dt; // soft float gravity
+      f.vy += 96 * dt;
       f.vx *= Math.pow(0.28, dt);
-      f.x += f.vx * dt + Math.sin(phase * 7 + i) * 14 * dt;
+      f.x += f.vx * dt + Math.sin(phase * 7 + i) * 12 * dt;
       f.y += f.vy * dt;
       f.ang += f.vang * dt;
-
       const a = Math.min(1, (1 - f.life / f.maxLife) * 1.3);
       fxCtx.save();
       fxCtx.translate(f.x, f.y);
       fxCtx.rotate(f.ang);
       fxCtx.globalAlpha = a;
       fxCtx.strokeStyle = f.color;
-      fxCtx.lineWidth = 1.9;
+      fxCtx.lineWidth = 1.8;
       fxCtx.lineCap = "round";
       fxCtx.beginPath();
       fxCtx.moveTo(-f.len * 0.5, 0);
