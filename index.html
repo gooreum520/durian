@@ -1079,6 +1079,13 @@
           const p = SFX.bubble.play();
           if (p && p.then) p.then(() => { SFX.bubble.pause(); SFX.bubble.currentTime = 0; }).catch(() => {});
         } catch (err) {}
+      } else if (toolName === "towel" || toolName === "brush") {
+        // Unlock brushing/wiping audio inside iOS user gesture (pointerdown)!
+        try {
+          SFX.pet.currentTime = 0;
+          const p = SFX.pet.play();
+          if (p && p.then) p.then(() => { SFX.pet.pause(); SFX.pet.currentTime = 0; }).catch(() => {});
+        } catch (err) {}
       }
     });
 
