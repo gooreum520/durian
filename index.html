@@ -1299,6 +1299,8 @@
       if (ballPhys.y > maxY) { ballPhys.y = maxY; ballPhys.vy = -Math.abs(ballPhys.vy) * 0.86; hitWall = true; }
       if (hitWall && Math.hypot(ballPhys.vx, ballPhys.vy) > 18) {
         playSFX("bounce", 75);
+        hunger = Math.max(8, hunger - 3.5);
+        clean = Math.max(10, clean - 3.0);
         if (chubbyLevel > 0) {
           chubbyLevel = Math.max(0, chubbyLevel - 1 / 6); // 6 wall bounces -> slim!
           if (chubbyLevel <= 0.01) {
@@ -1307,8 +1309,8 @@
           } else {
             updateStatusHint();
           }
-          saveStats();
         }
+        saveStats(); renderStats();
       }
 
       const drag = Math.pow(0.38, dt);
