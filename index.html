@@ -697,7 +697,14 @@
     }
   }
 
+  function stopAllSFX() {
+    Object.values(SFX).forEach(a => {
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+    });
+  }
+
   function setRoom(roomKey) {
+    const changed = roomKey !== lastRoom;
     lastRoom = roomKey;
     roomBg.setAttribute("src", ROOMS[roomKey].src);
     roomBadge.textContent = ROOMS[roomKey].label;
@@ -706,19 +713,19 @@
     nightTint.classList.toggle("show", isSleeping);
     dogImg.style.display = isSleeping ? "none" : "block";
     sleepCanvas.style.display = isSleeping ? "block" : "none";
+    if (changed) {
+      stopAllSFX();
+      tongueTimer = 0;
+    }
     if (isSleeping) {
       clearFoam();
-      try { SFX.pant.pause(); SFX.pant.currentTime = 0; } catch (e) {}
+      stopAllSFX();
     }
 
     // Show room-appropriate tools
     brushTool.classList.toggle("visible", roomKey === "living");
     showerTool.classList.toggle("visible", roomKey === "bathroom");
     shampooTool.classList.toggle("visible", roomKey === "bathroom");
-
-    if (roomKey !== "bathroom") {
-      try { SFX.shower.pause(); SFX.shower.currentTime = 0; } catch (e) {}
-    }
   }
 
   function applyAngle() {
