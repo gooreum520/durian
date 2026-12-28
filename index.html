@@ -558,7 +558,9 @@
     "side_l.png", "back.png", "top.png", "sleep.png",
     "chubby_front.png", "chubby_front_blink.png", "chubby_front_tongue.png",
     "chubby_front_l45.png", "chubby_front_l45_tongue.png",
-    "chubby_side_l.png", "chubby_back.png", "chubby_top.png"
+    "chubby_side_l.png", "chubby_back.png", "chubby_top.png",
+    "food_bowl.png", "bone_treat.png", "dog_brush.png",
+    "ball.png", "shower_head.png", "shampoo.png", "towel.png"
   ];
   let loadDone = 0;
   const loadTotal = ALL_SPRITES.length + Object.keys(ROOMS).length;
@@ -652,12 +654,19 @@
     meta._lastPlay = now;
     if (audioCtx && audioCtx.state === "running" && waBuffers[key]) {
       try {
+        // Track one-shot Web Audio sources too so stopAllSFX() stops eat/bark/etc. immediately on room switch!
         const src = audioCtx.createBufferSource();
         const gain = audioCtx.createGain();
         src.buffer = waBuffers[key];
         gain.gain.value = SFX_VOL[key] ?? 0.65;
         src.connect(gain);
         gain.connect(audioCtx.destination);
+        const list = (waActive[key] = Array.isArray(waActive[key]) ? waActive[key] : []);
+        list.push(src);
+        src.onended = () => {
+          const idx = list.indexOf(src);
+          if (idx >= 0) list.splice(idx, 1);
+        };
         src.start(0);
         return;
       } catch (e) {}
@@ -671,7 +680,8 @@
   // Smooth continuous playback without restarting while active (Web Audio first = 0ms lag!)
   function playContinuous(key) {
     if (audioCtx && audioCtx.state === "running" && waBuffers[key]) {
-      if (waActive[key]) return;
+      const existing = waActive[key];
+      if (existing && (Array.isArray(existing) ? existing.length > 0 : true)) return;
       try {
         const src = audioCtx.createBufferSource();
         const gain = audioCtx.createGain();
@@ -679,8 +689,12 @@
         gain.gain.value = SFX_VOL[key] ?? 0.65;
         src.connect(gain);
         gain.connect(audioCtx.destination);
-        waActive[key] = src;
-        src.onended = () => { if (waActive[key] === src) waActive[key] = null; };
+        const list = [src];
+        waActive[key] = list;
+        src.onended = () => {
+          const idx = list.indexOf(src);
+          if (idx >= 0) list.splice(idx, 1);
+        };
         src.start(0);
         return;
       } catch (e) {}
@@ -697,9 +711,12 @@
   function stopAllSFX(keepClick = false) {
     Object.keys(waActive).forEach(k => {
       if (keepClick && k === "click") return;
-      const src = waActive[k];
-      if (src) {
-        try { src.stop(); } catch (e) {}
+      const entry = waActive[k];
+      if (Array.isArray(entry)) {
+        entry.forEach(src => { try { src.stop(); } catch (e) {} });
+        waActive[k] = [];
+      } else if (entry) {
+        try { entry.stop(); } catch (e) {}
         waActive[k] = null;
       }
     });
