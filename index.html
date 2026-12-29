@@ -686,7 +686,7 @@
   Object.keys(SFX_URLS).forEach(k => {
     const a = new Audio(SFX_URLS[k]);
     a.volume = SFX_VOL[k] ?? 0.65;
-    if (k === "shower" || k === "snore") a.loop = true;
+    if (k === "shower" || k === "snore" || k === "bubble") a.loop = true;
     SFX[k] = a;
   });
 
@@ -744,7 +744,7 @@
   }
 
   // Smooth continuous playback without restarting while active (Web Audio first = 0ms lag!)
-  function playContinuous(key) {
+  function playContinuous(key, loop = false) {
     if (audioCtx && audioCtx.state === "running" && waBuffers[key]) {
       const existing = waActive[key];
       if (existing && (Array.isArray(existing) ? existing.length > 0 : true)) return;
@@ -752,6 +752,7 @@
         const src = audioCtx.createBufferSource();
         const gain = audioCtx.createGain();
         src.buffer = waBuffers[key];
+        src.loop = loop;
         gain.gain.value = SFX_VOL[key] ?? 0.65;
         src.connect(gain);
         gain.connect(audioCtx.destination);
@@ -772,6 +773,23 @@
       if (a.ended || a.currentTime >= (a.duration || 1) - 0.08) a.currentTime = 0;
       a.play().catch(() => {});
     } catch (e) {}
+  }
+
+  function stopSFXKey(key) {
+    const entry = waActive[key];
+    if (Array.isArray(entry)) {
+      entry.forEach(src => { try { src.stop(); } catch (e) {} });
+      waActive[key] = [];
+    } else if (entry) {
+      try { entry.stop(); } catch (e) {}
+      waActive[key] = null;
+    }
+    const a = SFX[key];
+    if (a) {
+      try {
+        if (!a.paused) { a.pause(); a.currentTime = 0; }
+      } catch (e) {}
+    }
   }
 
   function stopAllSFX(keepClick = false) {
@@ -1211,59 +1229,82 @@
     }
   }
 
-  function paintFoamAt(clientX, clientY) {
+  const foamStamp = document.createElement("canvas");
+  const foamStampCtx = foamStamp.getContext("2d");
+
+  function isOnBamtol(clientX, clientY) {
     const r = dogImg.getBoundingClientRect();
-    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
+    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
     const u = (clientX - r.left) / r.width;
     const v = (clientY - r.top) / r.height;
     const baseSrc = isTopView ? "top.png" : ANGLES[angleIdx].src;
     const src = (chubbyVis > 0.15 && !isTopView && spriteData["chubby_" + baseSrc] && spriteData["chubby_" + baseSrc].ready)
       ? "chubby_" + baseSrc : baseSrc;
     const buf = spriteData[src];
-    if (!buf || !buf.ready) return false;
+    if (!buf || !buf.ready) return null;
     const sampleU = (!isTopView && ANGLES[angleIdx].flip) ? 1 - u : u;
     const alpha = buf.ctx.getImageData(
       Math.max(0, Math.min(buf.w - 1, Math.floor(sampleU * buf.w))),
       Math.max(0, Math.min(buf.h - 1, Math.floor(v * buf.h))),
       1, 1
     ).data[3];
-    if (alpha < 40) return false;
+    const ex = (u - 0.5) / 0.32;
+    const ey = (v - 0.52) / 0.38;
+    const inBody = (ex * ex + ey * ey) <= 1.05;
+    if (alpha < 15 && !inBody) return null;
+    return { u, v, buf };
+  }
+
+  function paintFoamAt(clientX, clientY) {
+    const hit = isOnBamtol(clientX, clientY);
+    if (!hit) return false;
+    const { u, v, buf } = hit;
 
     const fw = foamCanvas.width, fh = foamCanvas.height;
+    if (foamStamp.width !== fw || foamStamp.height !== fh) {
+      foamStamp.width = fw;
+      foamStamp.height = fh;
+    }
     const cx = u * fw, cy = v * fh;
 
-    // Restore clean body-masked foam (fits neatly inside Bamtol's silhouette, skips eyes & nose)
-    foamCtx.save();
-    for (let i = 0; i < 3; i++) {
-      const ox = cx + (Math.random() - 0.5) * 24;
-      const oy = cy + (Math.random() - 0.5) * 20;
-      const rad = 8 + Math.random() * 11;
-      foamCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
-      foamCtx.beginPath();
-      foamCtx.arc(ox, oy, rad, 0, Math.PI * 2);
-      foamCtx.fill();
-      foamCtx.strokeStyle = "rgba(225, 236, 244, 0.8)";
-      foamCtx.lineWidth = 1.2;
-      foamCtx.stroke();
+    // Draw ONLY the new bubbles on an offscreen stamp, mask to Bamtol's silhouette & eyes/nose,
+    // then composite onto foamCanvas — keeps old foam intact and removes iOS masking lag!
+    foamStampCtx.save();
+    foamStampCtx.setTransform(1, 0, 0, 1, 0, 0);
+    foamStampCtx.globalCompositeOperation = "source-over";
+    foamStampCtx.clearRect(0, 0, fw, fh);
+    for (let i = 0; i < 4; i++) {
+      const ox = cx + (Math.random() - 0.5) * 26;
+      const oy = cy + (Math.random() - 0.5) * 22;
+      const rad = 7 + Math.random() * 11;
+      foamStampCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      foamStampCtx.beginPath();
+      foamStampCtx.arc(ox, oy, rad, 0, Math.PI * 2);
+      foamStampCtx.fill();
+      foamStampCtx.strokeStyle = "rgba(218, 232, 244, 0.85)";
+      foamStampCtx.lineWidth = 1.2;
+      foamStampCtx.stroke();
     }
-    foamCtx.globalCompositeOperation = "destination-in";
+    foamStampCtx.globalCompositeOperation = "destination-in";
     if (!isTopView && ANGLES[angleIdx].flip) {
-      foamCtx.translate(fw, 0);
-      foamCtx.scale(-1, 1);
+      foamStampCtx.translate(fw, 0);
+      foamStampCtx.scale(-1, 1);
     }
-    foamCtx.drawImage(buf.img, 0, 0, fw, fh);
-    foamCtx.setTransform(1, 0, 0, 1, 0, 0);
+    foamStampCtx.drawImage(buf.img, 0, 0, fw, fh);
+    foamStampCtx.setTransform(1, 0, 0, 1, 0, 0);
 
     if (!isTopView && angleIdx === 0) {
-      foamCtx.globalCompositeOperation = "destination-out";
+      foamStampCtx.globalCompositeOperation = "destination-out";
       FACE_MASKS.forEach(m => {
-        foamCtx.fillStyle = "#000";
-        foamCtx.beginPath();
-        foamCtx.arc(m.cx * fw, m.cy * fh, m.r * fw, 0, Math.PI * 2);
-        foamCtx.fill();
+        foamStampCtx.fillStyle = "#000";
+        foamStampCtx.beginPath();
+        foamStampCtx.arc(m.cx * fw, m.cy * fh, m.r * fw, 0, Math.PI * 2);
+        foamStampCtx.fill();
       });
     }
-    foamCtx.restore();
+    foamStampCtx.restore();
+
+    foamCtx.drawImage(foamStamp, 0, 0);
     foamAmount = Math.min(1, foamAmount + 0.045);
     return true;
   }
@@ -1402,11 +1443,13 @@
       if (toolName === "shower") {
         try { SFX.shower.play().catch(() => {}); } catch (err) {}
       } else if (toolName === "shampoo") {
-        // Unlock bubble audio inside iOS user gesture (pointerdown) so pointermove play() is NEVER blocked!
+        unlockWebAudio();
         try {
-          SFX.bubble.currentTime = 0;
-          const p = SFX.bubble.play();
-          if (p && p.then) p.then(() => { SFX.bubble.pause(); SFX.bubble.currentTime = 0; }).catch(() => {});
+          if (!audioCtx || audioCtx.state !== "running" || !waBuffers.bubble) {
+            SFX.bubble.currentTime = 0;
+            const p = SFX.bubble.play();
+            if (p && p.then) p.then(() => { if (activeTool !== "shampoo") { SFX.bubble.pause(); SFX.bubble.currentTime = 0; } }).catch(() => {});
+          }
         } catch (err) {}
       } else if (toolName === "towel" || toolName === "brush") {
         // Unlock brushing/wiping audio inside iOS user gesture (pointerdown)!
@@ -1471,6 +1514,8 @@
 
       if (toolName === "shower") {
         try { SFX.shower.pause(); SFX.shower.currentTime = 0; } catch (err) {}
+      } else if (toolName === "shampoo") {
+        stopSFXKey("bubble");
       }
       activeTool = null;
       pointerDown = false;
@@ -1546,12 +1591,16 @@
       playContinuous("pet");
       playContinuous("pant");
     } else if (activeTool === "shampoo") {
-      if (foamCooldown <= 0 && paintFoamAt(clientX, clientY)) {
-        foamCooldown = 0.095;
-        squash = Math.min(0.1, squash + 0.02);
-        clean = Math.min(100, clean + 1.6);
-        saveStats(); renderStats();
-        playContinuous("bubble");
+      if (isOnBamtol(clientX, clientY)) {
+        playContinuous("bubble", true);
+        if (foamCooldown <= 0 && paintFoamAt(clientX, clientY)) {
+          foamCooldown = 0.065;
+          squash = Math.min(0.1, squash + 0.02);
+          clean = Math.min(100, clean + 1.6);
+          saveStats(); renderStats();
+        }
+      } else {
+        stopSFXKey("bubble");
       }
     } else if (activeTool === "towel") {
       const col = sampleDogColor(clientX, clientY);
