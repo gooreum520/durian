@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7EFD9">
+  <meta name="description" content="소문 마을 · 잠잠일보 호외 퍼즐 — 말 한마디가 마을을 뒤집는 동화책 블랙코미디 퍼즐 게임">
+  <title>소문 마을 · 잠잠일보 호외 퍼즐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700;800&family=Gowun+Dodum&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" aria-live="polite">
+
+    <!-- ================= 제목 화면 ================= -->
+    <section id="screen-title" class="screen active" aria-label="제목 화면">
+      <div class="title-top">
+        <span class="title-pill">🏘️ 잠잠리 · 잠잠일보</span>
+        <button id="btn-mute-title" class="icon-btn mute-btn" aria-label="음소거">🔊</button>
+      </div>
+      <div class="title-hero">
+        <div id="title-village" class="village title-village" aria-hidden="true"></div>
+        <div class="title-logo">
+          <div class="title-stamp">호외</div>
+          <h1 class="game-title">소문 마을</h1>
+          <p class="game-subtitle">잠잠일보 호외 퍼즐</p>
+        </div>
+        <p class="title-blurb">말 한마디가 마을을 뒤집는 동화책 블랙코미디 퍼즐</p>
+        <div class="title-steps"><span>🎴 카드 고르기</span><span>🚶 주민 놓기</span><span>📣 소문 퍼뜨리기</span></div>
+      </div>
+      <div class="title-actions">
+        <button id="btn-start" class="big-btn start-btn"><span id="btn-start-label">시작하기</span></button>
+        <div class="title-sub-actions">
+          <button id="btn-chapters" class="ghost-btn">📚 챕터 선택</button>
+          <button id="btn-codex" class="ghost-btn">🏅 엔딩 도감</button>
+        </div>
+      </div>
+      <div class="title-foot"><span class="foot-quote">“진실은 월세를 안 내 줘.”</span> — 잠잠일보 편집장</div>
+    </section>
+
+    <!-- ================= 이야기 화면 (프롤로그 · 챕터 도입) ================= -->
+    <section id="screen-story" class="screen" aria-label="이야기">
+      <header class="topbar">
+        <button id="btn-story-back" class="icon-btn" aria-label="뒤로">◀</button>
+        <div class="chapter-chip" id="story-chip">프롤로그</div>
+        <button id="btn-mute-story" class="icon-btn mute-btn" aria-label="음소거">🔊</button>
+      </header>
+      <div class="story-scroll">
+        <div class="book-page" id="story-page">
+          <div class="story-art" id="story-art"></div>
+          <div class="story-text" id="story-text"></div>
+        </div>
+        <div class="story-dots" id="story-dots"></div>
+        <button id="btn-story-next" class="big-btn">다음</button>
+      </div>
+    </section>
+
+    <!-- ================= 플레이 화면 ================= -->
+    <section id="screen-play" class="screen" aria-label="퍼즐 플레이">
+      <header class="topbar">
+        <button id="btn-play-home" class="icon-btn" aria-label="챕터 목록">☰</button>
+        <div class="chapter-chip" id="play-chip"><b id="play-badge">1장 (기)</b><span id="play-title">기적의 빵집</span></div>
+        <button id="btn-mute-play" class="icon-btn mute-btn" aria-label="음소거">🔊</button>
+      </header>
+
+      <div class="play-scroll" id="play-scroll">
+        <div class="village-frame">
+          <div id="play-village" class="village diorama" aria-hidden="true"></div>
+          <div class="scene-caption" id="scene-caption"></div>
+        </div>
+
+        <section class="panel goal-panel">
+          <div class="goal-head">
+            <div class="goal-label">🎯 목표 소문</div>
+            <div class="attempt-chip" id="attempt-chip"></div>
+          </div>
+          <div class="ending-tabs" id="ending-tabs" hidden></div>
+          <div class="rumor-row goal-rumor" id="goal-rumor"></div>
+        </section>
+
+        <section class="panel select-panel">
+          <div class="sec-head"><span class="sec-title">🎴 첫 소문 카드</span><span class="sec-hint" id="select-hint">여러 장은 탭해서 고르세요</span></div>
+          <div class="card-select" id="card-select"></div>
+        </section>
+
+        <section class="panel slots-panel">
+          <div class="sec-head"><span class="sec-title">🚶 주민 배치 순서</span><span class="sec-hint">왼쪽부터 차례로 퍼져요 · 다시 탭하면 빼요</span></div>
+          <div class="slots" id="slots"></div>
+          <div class="hint-banner" id="hint-banner"></div>
+        </section>
+
+        <section class="panel roster-panel">
+          <div class="sec-head"><span class="sec-title">🏘️ 잠잠리 주민</span><button id="btn-rules" class="mini-link">규칙표 ❔</button></div>
+          <div class="roster" id="roster"></div>
+        </section>
+
+        <button id="btn-propagate" class="big-btn propagate-btn"><span class="prop-icon">📣</span> 소문 퍼뜨리기!</button>
+        <div class="play-foot-space"></div>
+      </div>
+    </section>
+
+    <!-- ================= 전파 애니메이션 오버레이 ================= -->
+    <div id="overlay-prop" class="overlay prop-overlay" aria-label="소문 전파">
+      <div class="prop-bg" id="prop-bg" aria-hidden="true"></div>
+      <div class="prop-top">
+        <span class="prop-title">📣 소문이 퍼지는 중…</span>
+        <button id="btn-skip" class="skip-btn">빠르게 보기 ⏩</button>
+      </div>
+      <div class="prop-bubble-wrap">
+        <div class="prop-bubble" id="prop-bubble">
+          <div class="prop-bubble-tag">소문</div>
+          <div class="rumor-row prop-rumor" id="prop-rumor"></div>
+          <div class="nochange-tag" id="prop-nochange">그대로 전달!</div>
+        </div>
+      </div>
+      <div class="prop-stage">
+        <div class="prop-path" id="prop-path" aria-hidden="true"></div>
+        <div class="prop-actors" id="prop-actors"></div>
+      </div>
+      <div class="prop-caption" id="prop-caption"></div>
+      <div class="prop-step" id="prop-step"></div>
+    </div>
+
+    <!-- ================= 결과 오버레이 ================= -->
+    <div id="overlay-result" class="overlay result-overlay" aria-label="결과">
+      <div class="result-inner" id="result-inner"></div>
+    </div>
+
+    <!-- ================= 챕터 선택 모달 ================= -->
+    <div id="modal-chapters" class="modal" role="dialog" aria-label="챕터 선택">
+      <div class="modal-backdrop" data-close="modal-chapters"></div>
+      <div class="modal-sheet">
+        <div class="modal-head"><h2>📚 잠잠리 이야기</h2><button class="icon-btn modal-close" data-close="modal-chapters" aria-label="닫기">✕</button></div>
+        <div class="modal-body" id="chapter-list"></div>
+        <div class="modal-foot">
+          <button id="btn-reset-save" class="mini-link danger">저장 기록 지우기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 엔딩 도감 모달 ================= -->
+    <div id="modal-codex" class="modal" role="dialog" aria-label="엔딩 도감">
+      <div class="modal-backdrop" data-close="modal-codex"></div>
+      <div class="modal-sheet">
+        <div class="modal-head"><h2>🏅 엔딩 도감 <span class="codex-count" id="codex-count">0/3</span></h2><button class="icon-btn modal-close" data-close="modal-codex" aria-label="닫기">✕</button></div>
+        <div class="modal-body" id="codex-list"></div>
+      </div>
+    </div>
+
+    <!-- ================= 주민 규칙표 모달 ================= -->
+    <div id="modal-rules" class="modal" role="dialog" aria-label="주민 규칙표">
+      <div class="modal-backdrop" data-close="modal-rules"></div>
+      <div class="modal-sheet">
+        <div class="modal-head"><h2>❔ 잠잠리 주민 규칙표</h2><button class="icon-btn modal-close" data-close="modal-rules" aria-label="닫기">✕</button></div>
+        <div class="modal-body" id="rules-list"></div>
+      </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <noscript>소문 마을을 누리려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
